@@ -2861,6 +2861,15 @@ paths:
       summary: Update programme meeting parts
       tags:
         - Programme
+      description: |
+        Updates individual fields of one meeting. This is the call OSM's web UI makes
+        each time a field in the meeting editor is saved.
+
+        - `parts` holds only the fields being changed. Fields left out are kept, so a
+          partial update does not blank the rest of the meeting.
+        - Sending an empty string clears a field.
+        - The response is the full updated meeting as a single flat object
+          (`ProgrammeMeeting`). It has no `items` wrapper and no `status` field.
       parameters:
         - name: action
           in: query
@@ -2881,29 +2890,80 @@ paths:
                   type: string
                 parts:
                   type: string
-                  description: JSON object of fields to update (e.g., title, notesforparents, primary_leader_id).
+                  description: |
+                    JSON-encoded object of the fields to change, using the field names
+                    from `ProgrammeMeeting`. Observed: `title`, `prenotes`, `games`,
+                    `postnotes`, `notesforparents`. `primary_leader_id` is reported
+                    but not yet observed.
               required: [ sectionid, eveningid, parts ]
               additionalProperties: true
-            example:
-              sectionid: "12345"
-              eveningid: "9464403"
-              parts: "{\"title\":\"Astronomy Night 2\"}"
+            examples:
+              title:
+                summary: Rename a meeting
+                value:
+                  sectionid: "12345"
+                  eveningid: "9464403"
+                  parts: "{\"title\":\"Astronomy Night 2\"}"
+              games:
+                summary: Set the games notes
+                value:
+                  sectionid: "12345"
+                  eveningid: "9464403"
+                  parts: "{\"games\":\"Stars and planets tag\"}"
+              clear:
+                summary: Clear the notes for parents
+                value:
+                  sectionid: "12345"
+                  eveningid: "9464403"
+                  parts: "{\"notesforparents\":\"\"}"
       responses:
         "200":
-          description: Updated programme meeting details.
+          description: The full meeting after the update.
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ProgrammeDetails"
+                $ref: "#/components/schemas/ProgrammeMeeting"
               example:
-                items:
-                  - eveningid: "9464403"
-                    sectionid: "12345"
-                    title: "Astronomy Night"
-                    meetingdate: "2025-01-21"
-                    starttime: "17:30:00"
-                    endtime: "18:45:00"
+                eveningid: "9464403"
+                sectionid: "12345"
+                title: "Astronomy Night"
+                notesforparents: "Bring a torch."
+                notesforhelpingparents: null
+                parentsrequired: "0"
+                games: "Stars and planets tag"
+                prenotes: "Set up the telescope before the meeting."
+                postnotes: ""
+                leaders: ""
+                meetingdate: "2025-01-21"
+                starttime: "17:30:00"
+                endtime: "18:45:00"
+                primary_leader_id: "1000001"
+                config:
+                  has_badges: false
+                soft_deleted: "0"
+                help: [ ]
+                unavailableleaders: [ ]
+                activities: [ ]
                 badgelinks: [ ]
+                seasonal_suggestions:
+                  - activityid: "10"
+                    title: "Team Building"
+                    description: "Various team building activities."
+                    runningtime: "60"
+                    location: "indoors"
+                    shared: "2"
+                    visibility: "all"
+                    site_type: "scouts"
+                    rating: 85
+                    icons: [ "popular", "runningtime-60", "indoors" ]
+                    tags: [ "team building" ]
+                    review_summary:
+                      writeup:
+                        rating: 4.5
+                        number_reviews: 3
+                      activity:
+                        rating: 4.5
+                        number_reviews: 98
   /ext/programme/clouds/:
     get:
       summary: Get badge tag cloud
@@ -3825,6 +3885,91 @@ components:
         badgelinks:
           type: object
           additionalProperties: true
+      additionalProperties: true
+    ProgrammeMeeting:
+      type: object
+      description: |
+        One meeting, as returned by `editEveningParts`. Free-text fields are typed by
+        leaders and can contain personal data.
+      properties:
+        eveningid:
+          type: string
+          description: Meeting ID.
+        sectionid:
+          type: string
+        title:
+          type: string
+        notesforparents:
+          type: string
+          description: Notes shown to parents in the parent portal.
+        notesforhelpingparents:
+          type: string
+          nullable: true
+          description: Notes for parents on the helper rota.
+        parentsrequired:
+          type: string
+          description: Number of parent helpers needed, as a string.
+        prenotes:
+          type: string
+          description: Leader notes for the start of the meeting.
+        games:
+          type: string
+          description: Leader notes for games.
+        postnotes:
+          type: string
+          description: Leader notes for the end of the meeting.
+        leaders:
+          type: string
+          description: Free text, typically the leaders running the meeting.
+        meetingdate:
+          type: string
+          format: date
+        starttime:
+          type: string
+          example: "19:00:00"
+        endtime:
+          type: string
+          example: "20:45:00"
+        primary_leader_id:
+          type: string
+          description: ID of the leader in charge; identifies a person.
+        config:
+          type: object
+          properties:
+            has_badges:
+              type: boolean
+          additionalProperties: true
+        soft_deleted:
+          type: string
+          description: '"1" if the meeting has been deleted.'
+        help:
+          type: array
+          description: Parent helpers. Items include `scoutid` and `scout` (full name).
+          items:
+            type: object
+            additionalProperties: true
+        unavailableleaders:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        activities:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        badgelinks:
+          type: array
+          description: Empty array when there are no links (PHP empty map).
+          items:
+            type: object
+            additionalProperties: true
+        seasonal_suggestions:
+          type: array
+          description: Activity ideas from OSM's shared activity library.
+          items:
+            type: object
+            additionalProperties: true
       additionalProperties: true
     ProgrammeParentRotaMembers:
       type: object

@@ -1,0 +1,49 @@
+kind: v3-route
+method: POST
+path: "/v3/forms/{formId}/{completionId}/items/{fieldKey}/{itemKey}"
+summary: Save one row of a form completion's table field
+description: "Use `new` as `itemKey` to add a row."
+tags: [ Forms ]
+source:
+  request: inferred
+  response: inferred
+path_params:
+  formId:
+    type: string
+  completionId:
+    type: string
+  fieldKey:
+    type: string
+  itemKey:
+    type: string
+    description: "Row key, or `new`."
+body:
+  params:
+    section_id:
+      type: string
+      required: true
+    values:
+      type: object
+      required: true
+      description: Column values by column key, each sent as a string.
+  example:
+    section_id: "3100"
+    values:
+      action: Book the hall
+response:
+  schema:
+    $ref: FormItemResponse
+  examples:
+    default:
+      value:
+        item:
+          item_key: row1
+          sort_order: 1
+          updated_at: "2025-03-10 18:35:00"
+          updated_by_name: Alex Scout
+          data:
+            action: Book the hall
+          status: null
+          due_on: null
+  description: "The saved row in `data.item`."
+sources: [ area.forms.b24d1edc6a862ddd1cad.js, ext.forms.09743ced451e08d22b86.js ]

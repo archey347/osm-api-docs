@@ -1,0 +1,48 @@
+kind: ext-action
+method: POST
+path: /ext/events/event/sharing/
+action: getEmailContacts
+summary: Count emailable contacts per section for a shared event
+tags: [ Events ]
+source:
+  request: inferred
+  response: inferred
+body:
+  params:
+    section_id:
+      type: string
+    event_id:
+      type: string
+    contactGroups:
+      type: string
+      description: "JSON array of groups, the web app sends `[\"attending\",\"reserved\"]`."
+    breakdown:
+      type: string
+      enum: [ "true" ]
+      description: "Asks for per-section counts."
+  example:
+    section_id: "45001"
+    event_id: "9600001"
+    contactGroups: "[\"attending\",\"reserved\"]"
+    breakdown: "true"
+response:
+  schema:
+    type: object
+    properties:
+      daily_limit_reached:
+        type: boolean
+        description: "True when the section has hit its daily email limit."
+      breakdown:
+        description: "Counts keyed by section ID; an empty array when there are none."
+        oneOf:
+          - type: object
+            additionalProperties: true
+          - type: array
+            items: { }
+    additionalProperties: true
+  examples:
+    getEmailContacts:
+      value:
+        daily_limit_reached: false
+        breakdown: { }
+sources: [ ext.events.c200ddc77804e47c5a86.js ]

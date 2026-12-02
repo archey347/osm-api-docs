@@ -5,6 +5,7 @@ action: archive
 summary: Archive or unarchive an event
 notes: "`archive` and `delete` also work as GETs (older UI) and change data."
 tags: [ Events ]
+deprecated: "not found in the web app's code as of 2026-12-01 (now sent as POST)"
 source:
   request: inferred
   response: inferred

@@ -1,0 +1,29 @@
+type: object
+properties:
+  emails:
+    type: array
+    items:
+      type: object
+      properties:
+        id: { }
+        subject:
+          type: string
+        from_name:
+          type: string
+        from_email:
+          type: string
+        received_at:
+          type: string
+          nullable: true
+        reason:
+          type: string
+          description: "For example `sender_not_user`, `subscription_expired`, `not_live`, `attachments`, `no_recipients`, `send_failed`."
+        has_content:
+          type: boolean
+      additionalProperties: true
+  total:
+    type: integer
+  upgrade_expired_on:
+    type: string
+    nullable: true
+additionalProperties: true

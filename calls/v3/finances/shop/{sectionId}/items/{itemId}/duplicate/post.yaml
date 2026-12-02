@@ -1,0 +1,23 @@
+kind: v3-route
+method: POST
+path: "/v3/finances/shop/{sectionId}/items/{itemId}/duplicate"
+summary: Duplicate a shop item
+tags: [ Finances ]
+source:
+  request: inferred
+  response: inferred
+path_params:
+  sectionId:
+    type: string
+    description: Section ID.
+  itemId:
+    type: string
+    description: Shop item ID.
+response:
+  schema:
+    type: object
+    properties:
+      item_id: { }
+    additionalProperties: true
+  description: "The new item's ID."
+sources: [ area.finances_shop.d2d3b74d7d0bad81fe03.js ]

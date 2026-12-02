@@ -27,6 +27,10 @@ query:
     type: integer
   per_page:
     type: integer
+  family:
+    type: string
+    enum: [ "1" ]
+    description: "Sent as `1` by the family form list; otherwise left out."
   after:
     type: string
     description: "Date, `YYYY-MM-DD`."
@@ -43,4 +47,4 @@ response:
           formatted_created_at: "10 Mar 2025"
           formatted_delete_at: ""
   description: Completions with list metadata.
-sources: [ area.forms.6a4250d0042cb298b3e2.js ]
+sources: [ area.forms.b24d1edc6a862ddd1cad.js ]

@@ -1,0 +1,25 @@
+kind: v3-route
+method: GET
+path: "/v3/finances/shop/{sectionId}/orders/export"
+summary: Download the orders list
+description: "Takes the filters the orders list is showing."
+tags: [ Finances ]
+source:
+  request: inferred
+  response: inferred
+path_params:
+  sectionId:
+    type: string
+    description: Section ID.
+query:
+  view:
+    type: string
+    enum: [ needs_action, awaiting_payment, completed, all ]
+  search:
+    type: string
+  "statuses[]":
+    type: string
+    description: "Repeat for several."
+response:
+  description: "Document download (opened in a browser tab); format not shown by the web app code."
+sources: [ area.finances_shop.d2d3b74d7d0bad81fe03.js ]

@@ -1,0 +1,35 @@
+kind: ext-action
+method: POST
+path: /ext/programme/share/
+action: share
+summary: Share a term's programme with another section
+description: "Sends a term's programme to another section the user has a role in."
+tags: [ Programme ]
+source:
+  request: inferred
+  response: inferred
+body:
+  params:
+    sectionid:
+      type: string
+      required: true
+      description: Sending section ID.
+    termid:
+      type: string
+    target:
+      type: string
+      description: Receiving section ID.
+  example:
+    sectionid: "45001"
+    termid: "67890"
+    target: "45002"
+response:
+  schema:
+    $ref: ProgrammeShareResult
+  examples:
+    share:
+      summary: "On failure `ok` is not 1 and `error` is set"
+      value:
+        ok: 1
+        config: { }
+sources: [ ext.programme.08088922176c017986ae.js ]

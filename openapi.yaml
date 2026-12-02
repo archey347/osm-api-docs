@@ -2892,7 +2892,9 @@ paths:
         Request: inferred from the web app's code. Response: inferred from the web app's code.
 
         Returns a PDF of the chosen fields for the chosen members, opened in a
-        new window rather than fetched as JSON.
+        new window rather than fetched as JSON. The web app first POSTs the members
+        and fields to `/v3/members/contact/camp-fields-export/{sectionid}` and passes
+        the returned `selection` token here.
       tags: [ Members ]
       x-source:
         request: inferred
@@ -2909,16 +2911,22 @@ paths:
           required: true
           schema:
             type: string
+        - name: selection
+          in: query
+          required: false
+          description: Token returned by the camp-fields-export route.
+          schema:
+            type: string
         - name: members
           in: query
-          required: true
-          description: Comma-separated member IDs.
+          required: false
+          description: "Comma-separated member IDs. Older web app versions sent this instead of `selection`."
           schema:
             type: string
         - name: fields
           in: query
-          required: true
-          description: "Comma-separated field keys, as `groupId:columnId` or `other:<name>` (`date_of_birth`, `patrol`, `joined`, `started`)."
+          required: false
+          description: "Older web app versions sent this instead of `selection`. Comma-separated field keys, as `groupId:columnId` or `other:<name>` (`date_of_birth`, `patrol`, `joined`, `started`)."
           schema:
             type: string
       responses:
@@ -3952,7 +3960,10 @@ paths:
         being GETs. `printFlexiRecord` returns a printable document rather than JSON.
 
         `archive`, `changeMenuVisibility` and `deleteSet` change data despite being GETs.
+
+        Deprecated: not found in the web app's code as of 2026-12-01; now sent as POST
       tags: [ Members ]
+      deprecated: true
       x-source:
         request: inferred
         response: inferred
@@ -4001,7 +4012,65 @@ paths:
                     config: { }
         default:
           $ref: "#/components/responses/ExtError"
-      operationId: ext_members_flexirecords_changeMenuVisibility
+      operationId: ext_members_flexirecords_changeMenuVisibility_get
+    post:
+      summary: Show or hide a flexi-record in the menu
+      description: |-
+        Request: inferred from the web app's code. Response: inferred from the web app's code.
+
+        Flexi-record writes share this path with different `action` values.
+        Column changes return the full updated structure.
+      tags: [ Members ]
+      x-source:
+        request: inferred
+        response: inferred
+      parameters:
+        - name: action
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [ changeMenuVisibility ]
+      requestBody:
+        required: true
+        content:
+          "application/x-www-form-urlencoded":
+            schema:
+              type: object
+              properties:
+                sectionid:
+                  type: string
+                  description: Section ID.
+                extraid:
+                  type: string
+                  description: Flexi-record ID.
+                visible:
+                  type: string
+                  enum: [ "true", "false" ]
+                name:
+                  type: string
+                  description: Flexi-record title.
+              required: [ sectionid ]
+            example:
+              sectionid: "45001"
+              extraid: "8001"
+              visible: "true"
+              name: Example record
+      responses:
+        "200":
+          description: Flexi-record write result.
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/FlexiRecordConfig"
+              examples:
+                changeMenuVisibility:
+                  summary: The section's updated config
+                  value:
+                    config: { }
+        default:
+          $ref: "#/components/responses/ExtError"
+      operationId: ext_members_flexirecords_changeMenuVisibility_post
   "/ext/members/flexirecords/?action=deleteColumn":
     post:
       summary: Delete a flexi-record column
@@ -5858,6 +5927,44 @@ paths:
         default:
           $ref: "#/components/responses/V3Error"
       operationId: post_v3_member_time_By_memberTimeId_makePrimary
+  "/v3/member_time/{memberTimeId}/removeHistory":
+    post:
+      summary: Remove a membership's history
+      description: |-
+        Request: inferred from the web app's code. Response: inferred from the web app's code.
+
+        Used from the national member search; `memberTimeId` comes from that search result. The web app asks for confirmation first.
+      tags: [ Members ]
+      x-source:
+        request: inferred
+        response: inferred
+      parameters:
+        - name: memberTimeId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Success. The web app ignores the body.
+          content:
+            "application/json":
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: boolean
+                  error:
+                    type: object
+                    nullable: true
+                    description: "`null` on success."
+                  data: { }
+                  meta:
+                    type: object
+                    nullable: true
+        default:
+          $ref: "#/components/responses/V3Error"
+      operationId: post_v3_member_time_By_memberTimeId_removeHistory
   "/v3/members/contact/actions/import/{sectionid}/getImportTemplate":
     get:
       summary: Download the member import template
@@ -6332,6 +6439,77 @@ paths:
         default:
           $ref: "#/components/responses/V3Error"
       operationId: post_v3_members_contact_applicant_registration_submitApplication
+  "/v3/members/contact/camp-fields-export/{sectionid}":
+    post:
+      summary: Prepare a camp fields PDF export
+      description: |-
+        Request: inferred from the web app's code. Response: inferred from the web app's code.
+
+        Stores the chosen members and fields and returns a token for `exportMemberCampFields`.
+      tags: [ Members ]
+      x-source:
+        request: inferred
+        response: inferred
+      parameters:
+        - name: sectionid
+          in: path
+          required: true
+          description: Section ID.
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          "application/x-www-form-urlencoded":
+            schema:
+              type: object
+              properties:
+                members:
+                  type: string
+                  description: Comma-separated member IDs.
+                fields:
+                  type: string
+                  description: "Comma-separated field keys, as `groupId:columnId` or `other:<name>`."
+              required: [ members, fields ]
+            example:
+              members: "3100001,3100002"
+              fields: "other:date_of_birth,7:41"
+      responses:
+        "200":
+          description: Export token.
+          content:
+            "application/json":
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: boolean
+                  error:
+                    type: object
+                    nullable: true
+                    description: "`null` on success."
+                  data:
+                    type: object
+                    properties:
+                      selection:
+                        type: string
+                        description: "Token to pass as `selection` to `exportMemberCampFields`."
+                    additionalProperties: true
+                  meta:
+                    type: object
+                    nullable: true
+              examples:
+                selection:
+                  summary: Export token
+                  value:
+                    status: true
+                    error: null
+                    data:
+                      selection: example-token-1001
+                    meta: null
+        default:
+          $ref: "#/components/responses/V3Error"
+      operationId: post_v3_members_contact_camp_fields_export_By_sectionid
   "/v3/members/contact/{sectionid}/removalWarnings":
     post:
       summary: Get pre-removal warnings for a member
@@ -7386,7 +7564,10 @@ paths:
         `column_id=34` for Gender (values: Male, Female, Self-identify,
         Prefer not to say, Other, Unspecified). Other column IDs vary per
         section — inspect HTTP traffic to discover them.
+
+        Deprecated: not found in the web app's code as of 2026-12-01
       tags: [ Custom Data ]
+      deprecated: true
       x-source:
         request: inferred
         response: inferred
@@ -7537,7 +7718,7 @@ paths:
                     custom data group containing the column.
                 value:
                   type: string
-                  description: "New value for the column (`updateColumn` action only)."
+                  description: "New value for the column (`updateColumn` action only); no longer sent by the web app as of 2026-12-01."
                 context:
                   type: string
                   enum: [ members ]
@@ -7548,7 +7729,6 @@ paths:
               group_id: "7"
               label: Swimming ability
               column_reference: ""
-              value: "Yes"
               context: members
       responses:
         "200":
@@ -8249,10 +8429,10 @@ paths:
                   description: "Display order of each group; negative hides it."
                 "grid_view[{groupIdentifier}:{columnId}]":
                   type: string
-                  description: "Always sent as `0`."
+                  description: "Always sent as `0`; no longer sent by the web app as of 2026-12-01."
                 "camp_export[{groupIdentifier}:{columnId}]":
                   type: string
-                  description: "Always sent as `0`."
+                  description: "Always sent as `0`; no longer sent by the web app as of 2026-12-01."
                 associated_type:
                   type: string
                   enum: [ member ]
@@ -8261,8 +8441,6 @@ paths:
               sectionid: "45001"
               associated_type: member
               "settings[floating]": 1
-              "grid_view[floating:gender]": "0"
-              "camp_export[floating:gender]": "0"
       responses:
         "200":
           description: "Custom data update response. Structure actions return the generic `status` envelope; the web app reads only `status` and `error.message` from them."
@@ -8789,7 +8967,10 @@ paths:
         are reads sent as POSTs. `status` names the setting:
         `parent_portal_visibility` for the Parent Portal,
         `camp_export_visibility` for the in-touch export.
+
+        Deprecated: not found in the web app's code as of 2026-12-01
       tags: [ Custom Data ]
+      deprecated: true
       x-source:
         request: inferred
         response: inferred
@@ -9950,7 +10131,7 @@ paths:
       description: |-
         Request: inferred from the web app's code. Response: inferred from the web app's code.
 
-        Returns the email/newsletter configuration for a section, including available events and patrols that can be used as recipient filters when composing emails. Also indicates whether the section has a newsletter slug configured and if it is live. Other actions return delivery reports; `getSentEmailContent` returns the sent email as a document.
+        Searching by member ID or address is now `POST`.
       tags: [ Email ]
       x-source:
         request: inferred
@@ -9981,7 +10162,7 @@ paths:
         - name: query
           in: query
           required: false
-          description: Search text.
+          description: "Search text; no longer sent by the web app as of 2026-12-01, which searches with the POST form instead."
           schema:
             type: string
       responses:
@@ -10005,7 +10186,64 @@ paths:
                       can_be_forwarded_status: empty
         default:
           $ref: "#/components/responses/ExtError"
-      operationId: ext_settings_emails_getDeliveryReportRows
+      operationId: ext_settings_emails_getDeliveryReportRows_get
+    post:
+      summary: Search delivery rows for one email
+      description: |-
+        Request: inferred from the web app's code. Response: inferred from the web app's code.
+
+        Used for emails sent to more than 100 people, where the GET lists only errors.
+      tags: [ Email ]
+      x-source:
+        request: inferred
+        response: inferred
+      parameters:
+        - name: action
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [ getDeliveryReportRows ]
+      requestBody:
+        required: true
+        content:
+          "application/x-www-form-urlencoded":
+            schema:
+              type: object
+              properties:
+                section_id:
+                  type: string
+                  description: Section ID.
+                email_id:
+                  type: string
+                query:
+                  type: string
+                  description: A member ID or an email address.
+              required: [ section_id, email_id, query ]
+            example:
+              section_id: "45001"
+              email_id: "9100001"
+              query: "parent@example.com"
+      responses:
+        "200":
+          description: Response.
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/SettingsEmailDeliveryRowsResponse"
+              examples:
+                getDeliveryReportRows:
+                  summary: Rows for one address
+                  value:
+                    data:
+                      - member_id: "2100001"
+                        firstname: Alex
+                        lastname: Scout
+                        photo_guid: "00000000-0000-0000-0000-000000000000"
+                        email: "parent@example.com"
+        default:
+          $ref: "#/components/responses/ExtError"
+      operationId: ext_settings_emails_getDeliveryReportRows_post
   "/ext/settings/emails/?action=getSentEmailContent":
     get:
       summary: View a sent email
@@ -11603,6 +11841,12 @@ paths:
           description: "Observed `1`."
           schema:
             type: string
+        - name: activities
+          in: query
+          required: false
+          description: "`1` to include the activity details in the document."
+          schema:
+            type: string
       responses:
         "200":
           description: |-
@@ -12981,7 +13225,10 @@ paths:
 
         Activity library reads share this path with different `action` values.
         The `searchBy*` actions all return an `items` list of activities.
+
+        Deprecated: not found in the web app's code as of 2026-12-01; now sent as POST
       tags: [ Programme ]
+      deprecated: true
       x-source:
         request: inferred
         response: inferred
@@ -13031,7 +13278,61 @@ paths:
                         icons: [ liked ]
         default:
           $ref: "#/components/responses/ExtError"
-      operationId: ext_programme_activities_searchByText
+      operationId: ext_programme_activities_searchByText_get
+    post:
+      summary: Search activities by text
+      description: "Request: inferred from the web app's code. Response: inferred from the web app's code."
+      tags: [ Programme ]
+      x-source:
+        request: inferred
+        response: inferred
+      parameters:
+        - name: action
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [ searchByText ]
+      requestBody:
+        required: true
+        content:
+          "application/x-www-form-urlencoded":
+            schema:
+              type: object
+              properties:
+                q:
+                  type: string
+                section_id:
+                  type: string
+                  description: Section ID.
+                section:
+                  type: string
+                  description: "Section type; limits results to activities suitable for it. Omitted by the activity picker in the programme editor."
+              required: [ q ]
+            example:
+              q: knots
+              section_id: "45001"
+              section: scouts
+      responses:
+        "200":
+          description: Result of the activity library write.
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/ProgrammeActivitySearchResults"
+              examples:
+                searchBy:
+                  summary: Search results
+                  value:
+                    items:
+                      - activityid: "7100001"
+                        activity_unique_id: "7200001"
+                        title: Knots Relay
+                        description: Teams race to tie set knots.
+                        icons: [ liked ]
+        default:
+          $ref: "#/components/responses/ExtError"
+      operationId: ext_programme_activities_searchByText_post
   "/ext/programme/activities/attachments/files/":
     post:
       summary: Commit uploaded activity attachments
@@ -13132,7 +13433,7 @@ paths:
               endtime: "19:30"
       responses:
         "200":
-          description: "`accept` returns `warn` when something could not be imported; the `reject` body is ignored."
+          description: "`share` returns the receiving section's config; `accept` returns `warn` when something could not be imported; the `reject` body is ignored."
           content:
             "application/json":
               schema:
@@ -13209,7 +13510,7 @@ paths:
             type: string
       responses:
         "200":
-          description: "`accept` returns `warn` when something could not be imported; the `reject` body is ignored."
+          description: "`share` returns the receiving section's config; `accept` returns `warn` when something could not be imported; the `reject` body is ignored."
           content:
             "application/json":
               schema:
@@ -13228,7 +13529,10 @@ paths:
         reads it with `get` and then POSTs `accept` or `reject`.
 
         `share` sends a term's programme to another section the user has a role in, and is a GET despite changing data.
+
+        Deprecated: not found in the web app's code as of 2026-12-01; now sent as POST
       tags: [ Programme ]
+      deprecated: true
       x-source:
         request: inferred
         response: inferred
@@ -13271,7 +13575,60 @@ paths:
                     config: { }
         default:
           $ref: "#/components/responses/ExtError"
-      operationId: ext_programme_share_share
+      operationId: ext_programme_share_share_get
+    post:
+      summary: Share a term's programme with another section
+      description: |-
+        Request: inferred from the web app's code. Response: inferred from the web app's code.
+
+        Sends a term's programme to another section the user has a role in.
+      tags: [ Programme ]
+      x-source:
+        request: inferred
+        response: inferred
+      parameters:
+        - name: action
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [ share ]
+      requestBody:
+        required: true
+        content:
+          "application/x-www-form-urlencoded":
+            schema:
+              type: object
+              properties:
+                sectionid:
+                  type: string
+                  description: Sending section ID.
+                termid:
+                  type: string
+                target:
+                  type: string
+                  description: Receiving section ID.
+              required: [ sectionid ]
+            example:
+              sectionid: "45001"
+              termid: "67890"
+              target: "45002"
+      responses:
+        "200":
+          description: "`share` returns the receiving section's config; `accept` returns `warn` when something could not be imported; the `reject` body is ignored."
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/ProgrammeShareResult"
+              examples:
+                share:
+                  summary: "On failure `ok` is not 1 and `error` is set"
+                  value:
+                    ok: 1
+                    config: { }
+        default:
+          $ref: "#/components/responses/ExtError"
+      operationId: ext_programme_share_share_post
   "/v3/programme/reorder/{sectionId}":
     post:
       summary: Reorder meetings
@@ -14629,6 +14986,12 @@ paths:
           description: Member ID.
           schema:
             type: string
+        - name: type_ids
+          in: query
+          required: false
+          description: "Comma-separated badge type IDs to restrict the list to; sent for national sections."
+          schema:
+            type: string
       responses:
         "200":
           description: "Badge records, available badges or column details (see `action`); `printBadge` returns a document to download instead of JSON."
@@ -15104,6 +15467,9 @@ paths:
                 batch:
                   type: string
                   description: "JSON array of changes (`updateSingleRecord`, `linkBadgeToItem`)."
+                origin:
+                  type: string
+                  description: "Client instance identifier added by the web app; purpose unconfirmed."
             example:
               section_id: "45001"
               badge_id: "1001"
@@ -16957,6 +17323,75 @@ paths:
         default:
           $ref: "#/components/responses/ExtError"
       operationId: ext_programme_clouds_getBadgeTagCloud
+  "/v3/badges/forecast/{sectionId}":
+    get:
+      summary: Forecast which badges members will complete
+      description: "Request: inferred from the web app's code. Response: inferred from the web app's code."
+      tags: [ Badges ]
+      x-source:
+        request: inferred
+        response: inferred
+      parameters:
+        - name: sectionId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: attendance_threshold
+          in: query
+          required: false
+          description: "Attendance percentage a member must reach to count as attending; the web app defaults to `75`."
+          schema:
+            type: string
+        - name: term_id
+          in: query
+          required: false
+          description: "Term ID; `0` when the section has no term."
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Forecast.
+          content:
+            "application/json":
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: boolean
+                  error:
+                    type: object
+                    nullable: true
+                    description: "`null` on success."
+                  data:
+                    $ref: "#/components/schemas/BadgeForecastResponse"
+                  meta:
+                    type: object
+                    nullable: true
+              examples:
+                forecast:
+                  summary: Forecast with one badge on course
+                  value:
+                    status: true
+                    error: null
+                    data:
+                      term:
+                        term_id: 7001
+                        name: Autumn
+                      today: "2026-11-02"
+                      badges:
+                        - badge_id: 1001
+                          level: 0
+                          will_complete:
+                            - member_id: 3100001
+                              via: [ ]
+                          will_complete_if: [ ]
+                      members: [ ]
+                      to_record: [ ]
+                    meta: null
+        default:
+          $ref: "#/components/responses/V3Error"
+      operationId: get_v3_badges_forecast_By_sectionId
   "/v3/badges/records/ai_image/apply":
     post:
       summary: Apply a generated badge image
@@ -30883,6 +31318,9 @@ paths:
             schema:
               type: object
               properties:
+                type:
+                  type: string
+                  description: "Event type key; sent only when the section configures single-select event types. Further fields from the section's additional-information config are sent under their own `varname`."
                 name:
                   type: string
                 location:
@@ -31130,7 +31568,10 @@ paths:
         the config response) use the same path.
 
         `archive` and `delete` also work as GETs (older UI) and change data.
+
+        Deprecated: not found in the web app's code as of 2026-12-01 (now sent as POST)
       tags: [ Events ]
+      deprecated: true
       x-source:
         request: inferred
         response: inferred
@@ -31252,7 +31693,10 @@ paths:
         the config response) use the same path.
 
         `archive` and `delete` also work as GETs (older UI) and change data.
+
+        Deprecated: not found in the web app's code as of 2026-12-01 (now sent as POST)
       tags: [ Events ]
+      deprecated: true
       x-source:
         request: inferred
         response: inferred
@@ -33829,6 +34273,76 @@ paths:
         default:
           $ref: "#/components/responses/ExtError"
       operationId: ext_events_event_sharing_getAttendance
+  "/ext/events/event/sharing/?action=getEmailContacts":
+    post:
+      summary: Count emailable contacts per section for a shared event
+      description: |-
+        Request: inferred from the web app's code. Response: inferred from the web app's code.
+
+        Share an event with other sections and respond to shares. Failures return
+        `{error: "message"}` (a string) rather than the `status`/`error` envelope.
+        Most successful responses carry `sectionConfig` (or `config` for `accept`/`reject`),
+        the refreshed section config the app merges into its session data.
+      tags: [ Events ]
+      x-source:
+        request: inferred
+        response: inferred
+      parameters:
+        - name: action
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [ getEmailContacts ]
+      requestBody:
+        content:
+          "application/x-www-form-urlencoded":
+            schema:
+              type: object
+              properties:
+                section_id:
+                  type: string
+                event_id:
+                  type: string
+                contactGroups:
+                  type: string
+                  description: "JSON array of groups, the web app sends `[\"attending\",\"reserved\"]`."
+                breakdown:
+                  type: string
+                  enum: [ "true" ]
+                  description: Asks for per-section counts.
+            example:
+              section_id: "45001"
+              event_id: "9600001"
+              contactGroups: "[\"attending\",\"reserved\"]"
+              breakdown: "true"
+      responses:
+        "200":
+          description: Shared event response.
+          content:
+            "application/json":
+              schema:
+                type: object
+                properties:
+                  daily_limit_reached:
+                    type: boolean
+                    description: True when the section has hit its daily email limit.
+                  breakdown:
+                    description: "Counts keyed by section ID; an empty array when there are none."
+                    oneOf:
+                      - type: object
+                        additionalProperties: true
+                      - type: array
+                        items: { }
+                additionalProperties: true
+              examples:
+                getEmailContacts:
+                  value:
+                    daily_limit_reached: false
+                    breakdown: { }
+        default:
+          $ref: "#/components/responses/ExtError"
+      operationId: ext_events_event_sharing_getEmailContacts
   "/ext/events/event/sharing/?action=getHierarchyInviteCount":
     post:
       summary: Count sections an invite would reach
@@ -34077,10 +34591,13 @@ paths:
 
         Shared events: one event offered to other sections. `getStatus` is the invite list per
         section and `getAttendance` the attendees across sections (both send `_v=2`).
-        `overwriteDefaults` replaces this event's details with the shared template and changes data.
+        `overwriteDefaults` (older UI; now POST) replaces this event's details with the shared template and changes data.
 
         `overwriteDefaults` replaces this event's details with the shared template and changes data.
+
+        Deprecated: not found in the web app's code as of 2026-12-01 (now sent as POST)
       tags: [ Events ]
+      deprecated: true
       x-source:
         request: inferred
         response: unknown
@@ -34113,7 +34630,57 @@ paths:
                   - $ref: "#/components/schemas/EventSharingDefaults"
         default:
           $ref: "#/components/responses/ExtError"
-      operationId: ext_events_event_sharing_overwriteDefaults
+      operationId: ext_events_event_sharing_overwriteDefaults_get
+    post:
+      summary: Replace an event's details with the shared template
+      description: |-
+        Request: inferred from the web app's code. Response: not read by the web app's code.
+
+        Share an event with other sections and respond to shares. Failures return
+        `{error: "message"}` (a string) rather than the `status`/`error` envelope.
+        Most successful responses carry `sectionConfig` (or `config` for `accept`/`reject`),
+        the refreshed section config the app merges into its session data.
+
+        Changes data.
+      tags: [ Events ]
+      x-source:
+        request: inferred
+        response: unknown
+      parameters:
+        - name: action
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [ overwriteDefaults ]
+      requestBody:
+        required: true
+        content:
+          "application/x-www-form-urlencoded":
+            schema:
+              type: object
+              properties:
+                eventid:
+                  type: string
+                sectionid:
+                  type: string
+              required: [ eventid, sectionid ]
+            example:
+              eventid: "9600001"
+              sectionid: "45001"
+      responses:
+        "200":
+          description: Shared event response.
+          content:
+            "application/json":
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/EventSharingStatus"
+                  - $ref: "#/components/schemas/EventSharingAttendance"
+                  - $ref: "#/components/schemas/EventSharingDefaults"
+        default:
+          $ref: "#/components/responses/ExtError"
+      operationId: ext_events_event_sharing_overwriteDefaults_post
   "/ext/events/event/sharing/?action=reject":
     post:
       summary: Reject a shared event invite
@@ -34509,6 +35076,35 @@ paths:
                   description: Section ID.
                 eventid:
                   type: string
+                globalattendance:
+                  type: string
+                  description: "Attendance limit per shared section, `0` for none."
+                limitleaders:
+                  type: string
+                  enum: [ "on", "false" ]
+                  description: "`on` if the limit includes leaders."
+                shareDownloads:
+                  type: string
+                  enum: [ "on", "false" ]
+                shareDetailsLockdown:
+                  type: string
+                  enum: [ "on", "false" ]
+                shareConfDateLockdown:
+                  type: string
+                  enum: [ "on", "false" ]
+                  description: Only sent when the section may lock the confirmation date.
+                "f_{id}":
+                  type: string
+                  enum: [ "on", "false" ]
+                  description: "One per shareable event field (`pub` flag); the keys are the field ids from the shared config."
+              additionalProperties: true
+            example:
+              sectionid: "45001"
+              eventid: "9600001"
+              globalattendance: "10"
+              limitleaders: "false"
+              shareDownloads: "on"
+              shareDetailsLockdown: "false"
       responses:
         "200":
           description: Shared event response.
@@ -34532,7 +35128,7 @@ paths:
 
         Shared events: one event offered to other sections. `getStatus` is the invite list per
         section and `getAttendance` the attendees across sections (both send `_v=2`).
-        `overwriteDefaults` replaces this event's details with the shared template and changes data.
+        `overwriteDefaults` (older UI; now POST) replaces this event's details with the shared template and changes data.
       tags: [ Events ]
       x-source:
         request: inferred
@@ -35826,6 +36422,41 @@ paths:
         default:
           $ref: "#/components/responses/V3Error"
       operationId: get_v3_events_event_By_event_id_download_plan
+  "/v3/events/event/{event_id}/download/site_safety_plan":
+    get:
+      summary: Download the site safety plan
+      description: "Request: inferred from the web app's code. Response: inferred from the web app's code."
+      tags: [ Events ]
+      x-source:
+        request: inferred
+        response: inferred
+      parameters:
+        - name: event_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Document download, opened in a new window.
+          content:
+            "application/json":
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: boolean
+                  error:
+                    type: object
+                    nullable: true
+                    description: "`null` on success."
+                  data: { }
+                  meta:
+                    type: object
+                    nullable: true
+        default:
+          $ref: "#/components/responses/V3Error"
+      operationId: get_v3_events_event_By_event_id_download_site_safety_plan
   "/v3/events/event/{event_id}/members/attendance/columns/add":
     post:
       summary: Add an attendance column
@@ -37259,6 +37890,212 @@ paths:
         default:
           $ref: "#/components/responses/V3Error"
       operationId: post_v3_events_event_By_event_id_sharing
+  "/v3/events/event/{event_id}/sharing/payments":
+    get:
+      summary: Get online payment totals for a shared event
+      description: |-
+        Request: inferred from the web app's code. Response: inferred from the web app's code.
+
+        Fetched for the attending list of the host section's shared event. `totals` and `members` hold amounts per currency code in four buckets: `paid`, `processing`, `overdue`, `upcoming`.
+      tags: [ Events ]
+      x-source:
+        request: inferred
+        response: inferred
+      parameters:
+        - name: event_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful response.
+          content:
+            "application/json":
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: boolean
+                  error:
+                    type: object
+                    nullable: true
+                    description: "`null` on success."
+                  data:
+                    type: object
+                    properties:
+                      available:
+                        type: boolean
+                        description: True when the event has online payments to show.
+                      sections:
+                        type: object
+                        description: Section ID to currency code.
+                        additionalProperties:
+                          type: string
+                      totals:
+                        type: object
+                        description: Amounts per bucket, then per currency code.
+                        additionalProperties:
+                          type: object
+                          additionalProperties:
+                            type: number
+                      members:
+                        type: object
+                        description: "Member's `scoutsectionid` to the same buckets as `totals`."
+                        additionalProperties:
+                          type: object
+                          additionalProperties:
+                            type: object
+                            additionalProperties:
+                              type: number
+                    additionalProperties: true
+                  meta:
+                    type: object
+                    nullable: true
+              examples:
+                default:
+                  value:
+                    status: true
+                    error: null
+                    data:
+                      available: true
+                      sections:
+                        "45001": GBP
+                      totals:
+                        paid:
+                          GBP: 40
+                        processing: { }
+                        overdue:
+                          GBP: 10
+                        upcoming:
+                          GBP: 20
+                      members:
+                        "1001":
+                          paid:
+                            GBP: 20
+                          processing: { }
+                          overdue: { }
+                          upcoming:
+                            GBP: 10
+                    meta: null
+        default:
+          $ref: "#/components/responses/V3Error"
+      operationId: get_v3_events_event_By_event_id_sharing_payments
+  "/v3/events/event/{event_id}/site_safety_plan":
+    get:
+      summary: Get the site safety plan answers
+      description: |-
+        Request: inferred from the web app's code. Response: inferred from the web app's code.
+
+        `data` maps each field's `varname` (from the section config's `events_private_notes` list) to its saved text; `meta.read_only` is true when the plan can't be edited.
+      tags: [ Events ]
+      x-source:
+        request: inferred
+        response: inferred
+      parameters:
+        - name: event_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: "`data` holds the answers; `meta.read_only` is a boolean."
+          content:
+            "application/json":
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: boolean
+                  error:
+                    type: object
+                    nullable: true
+                    description: "`null` on success."
+                  data:
+                    type: object
+                    additionalProperties:
+                      type: string
+                  meta:
+                    type: object
+                    nullable: true
+              examples:
+                default:
+                  value:
+                    status: true
+                    error: null
+                    data:
+                      site_contact: Alex Example
+                      nearest_hospital: Example General Hospital
+                    meta: null
+        default:
+          $ref: "#/components/responses/V3Error"
+      operationId: get_v3_events_event_By_event_id_site_safety_plan
+    post:
+      summary: Save one site safety plan answer
+      description: |-
+        Request: inferred from the web app's code. Response: inferred from the web app's code.
+
+        The web app saves one field per request, when it loses focus.
+      tags: [ Events ]
+      x-source:
+        request: inferred
+        response: inferred
+      parameters:
+        - name: event_id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          "application/x-www-form-urlencoded":
+            schema:
+              type: object
+              properties:
+                varname:
+                  type: string
+                  description: "Field name from the section config's `events_private_notes` list."
+                value:
+                  type: string
+                  description: Trimmed text, at most 255 characters (10000 for multi-line fields).
+              required: [ varname, value ]
+            example:
+              varname: site_contact
+              value: Alex Example
+      responses:
+        "200":
+          description: "`data` holds all saved answers, keyed by `varname`."
+          content:
+            "application/json":
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: boolean
+                  error:
+                    type: object
+                    nullable: true
+                    description: "`null` on success."
+                  data:
+                    type: object
+                    additionalProperties:
+                      type: string
+                  meta:
+                    type: object
+                    nullable: true
+              examples:
+                default:
+                  value:
+                    status: true
+                    error: null
+                    data:
+                      site_contact: Alex Example
+                    meta: null
+        default:
+          $ref: "#/components/responses/V3Error"
+      operationId: post_v3_events_event_By_event_id_site_safety_plan
   "/v3/events/event/{event_id}/summary":
     get:
       summary: Get the event summary tab
@@ -39994,7 +40831,7 @@ paths:
       description: |-
         Request: inferred from the web app's code. Response: inferred from the web app's code.
 
-        Used on meeting pages to reload the conversation tied to an `associated_id`.
+        Send `associated_id` to reload the conversation tied to a meeting, or `section_id` to resume a stored one.
       tags: [ Help Centre ]
       x-source:
         request: inferred
@@ -40012,7 +40849,11 @@ paths:
                   type: string
                 associated_id:
                   type: string
-              required: [ guid, mode, associated_id ]
+                  description: Meeting the conversation is tied to.
+                section_id:
+                  type: string
+                  description: "Sent instead of `associated_id` when resuming."
+              required: [ guid, mode ]
             example:
               guid: "00000000-0000-0000-0000-000000000000"
               mode: leader
@@ -40409,6 +41250,7 @@ paths:
                   description: "Hide-until value from the notification's `dismiss_expires` or the clicked action's `dismiss`."
                 reload:
                   type: string
+                  description: No longer sent by the web app as of 2026-12-01.
               required: [ section_id, item ]
             example:
               section_id: "45001"
@@ -43106,6 +43948,66 @@ paths:
         default:
           $ref: "#/components/responses/V3Error"
       operationId: post_v3_comments_By_commentId_engagement
+  "/v3/compliance/{sectionId}":
+    get:
+      summary: List the section's compliance forms
+      description: |-
+        Request: inferred from the web app's code. Response: inferred from the web app's code.
+
+        Backs the Compliance page: one entry per premises-safety form (audits, checks, PEEPs, tree inspections, fire checksheets and action plans, risk register) with record counts and outstanding actions. Each form opens in Forms, so its records use the `/v3/forms/{formId}` calls.
+      tags: [ Forms ]
+      x-source:
+        request: inferred
+        response: inferred
+      parameters:
+        - name: sectionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: "`forms` is empty when the section has none."
+          content:
+            "application/json":
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: boolean
+                  error:
+                    type: object
+                    nullable: true
+                    description: "`null` on success."
+                  data:
+                    $ref: "#/components/schemas/ComplianceFormList"
+                  meta:
+                    type: object
+                    nullable: true
+              examples:
+                forms:
+                  summary: One fire checksheet with an overdue action
+                  value:
+                    status: true
+                    error: null
+                    data:
+                      forms:
+                        - form_id: 1001
+                          name: Fire checksheet
+                          family: compliance_fire_checksheet
+                          archived: false
+                          count: 12
+                          open_actions: 2
+                          overdue: 1
+                          last_updated: "2026-11-20"
+                          attribution:
+                            title: Example Fire Safety Guide
+                            url: "https://example.org/fire-safety"
+                            edition: "2026"
+                    meta: null
+        default:
+          $ref: "#/components/responses/V3Error"
+      operationId: get_v3_compliance_By_sectionId
   "/v3/forms/{formId}":
     get:
       summary: List form completions
@@ -43156,6 +44058,13 @@ paths:
           required: false
           schema:
             type: integer
+        - name: family
+          in: query
+          required: false
+          description: "Sent as `1` by the family form list; otherwise left out."
+          schema:
+            type: string
+            enum: [ "1" ]
         - name: after
           in: query
           required: false
@@ -43556,6 +44465,311 @@ paths:
         default:
           $ref: "#/components/responses/V3Error"
       operationId: get_v3_forms_By_formId_By_completionId_download
+  "/v3/forms/{formId}/{completionId}/duplicate":
+    post:
+      summary: Duplicate a form completion
+      description: "Request: inferred from the web app's code. Response: inferred from the web app's code."
+      tags: [ Forms ]
+      x-source:
+        request: inferred
+        response: inferred
+      parameters:
+        - name: formId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: completionId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          "application/x-www-form-urlencoded":
+            schema:
+              type: object
+              properties:
+                section_id:
+                  type: string
+                title:
+                  type: string
+                  description: Title for the copy.
+              required: [ section_id, title ]
+            example:
+              section_id: "3100"
+              title: Summer camp consent (copy)
+      responses:
+        "200":
+          description: "The new completion's ID in `data.id`; the web app opens it."
+          content:
+            "application/json":
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: boolean
+                  error:
+                    type: object
+                    nullable: true
+                    description: "`null` on success."
+                  data:
+                    $ref: "#/components/schemas/FormDuplicateResponse"
+                  meta:
+                    type: object
+                    nullable: true
+              examples:
+                default:
+                  value:
+                    status: true
+                    error: null
+                    data:
+                      id: 4100002
+                    meta: null
+        default:
+          $ref: "#/components/responses/V3Error"
+      operationId: post_v3_forms_By_formId_By_completionId_duplicate
+  "/v3/forms/{formId}/{completionId}/items/{fieldKey}/{itemKey}":
+    get:
+      summary: Get one row of a form completion's table field
+      description: "Request: inferred from the web app's code. Response: inferred from the web app's code."
+      tags: [ Forms ]
+      x-source:
+        request: inferred
+        response: inferred
+      parameters:
+        - name: formId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: completionId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: fieldKey
+          in: path
+          required: true
+          description: Key of the table field in the form.
+          schema:
+            type: string
+        - name: itemKey
+          in: path
+          required: true
+          description: Row key.
+          schema:
+            type: string
+        - name: section_id
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: The row, its column definitions and the caller's edit rights.
+          content:
+            "application/json":
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: boolean
+                  error:
+                    type: object
+                    nullable: true
+                    description: "`null` on success."
+                  data:
+                    $ref: "#/components/schemas/FormItemResponse"
+                  meta:
+                    type: object
+                    nullable: true
+              examples:
+                default:
+                  value:
+                    status: true
+                    error: null
+                    data:
+                      item:
+                        item_key: row1
+                        sort_order: 1
+                        updated_at: "2025-03-10 18:35:00"
+                        updated_by_name: Alex Scout
+                        data:
+                          action: Book the hall
+                        status: null
+                        due_on: null
+                      field:
+                        config:
+                          columns:
+                            - key: action
+                              label: Action
+                              type: text
+                      completion:
+                        form_name: Risk review
+                        title: Summer camp
+                        section_id: 3100
+                        group_and_section_name: "Example Group · Example Troop"
+                      access:
+                        can_edit_all: true
+                        can_edit_action_block: true
+                      prompt: "What needs doing?"
+                      options: { }
+                      user_names: { }
+                    meta: null
+        default:
+          $ref: "#/components/responses/V3Error"
+      operationId: get_v3_forms_By_formId_By_completionId_items_By_fieldKey_By_itemKey
+    post:
+      summary: Save one row of a form completion's table field
+      description: |-
+        Request: inferred from the web app's code. Response: inferred from the web app's code.
+
+        Use `new` as `itemKey` to add a row.
+      tags: [ Forms ]
+      x-source:
+        request: inferred
+        response: inferred
+      parameters:
+        - name: formId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: completionId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: fieldKey
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: itemKey
+          in: path
+          required: true
+          description: "Row key, or `new`."
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          "application/x-www-form-urlencoded":
+            schema:
+              type: object
+              properties:
+                section_id:
+                  type: string
+                values:
+                  type: object
+                  description: Column values by column key, each sent as a string.
+              required: [ section_id, values ]
+            example:
+              section_id: "3100"
+              values:
+                action: Book the hall
+      responses:
+        "200":
+          description: "The saved row in `data.item`."
+          content:
+            "application/json":
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: boolean
+                  error:
+                    type: object
+                    nullable: true
+                    description: "`null` on success."
+                  data:
+                    $ref: "#/components/schemas/FormItemResponse"
+                  meta:
+                    type: object
+                    nullable: true
+              examples:
+                default:
+                  value:
+                    status: true
+                    error: null
+                    data:
+                      item:
+                        item_key: row1
+                        sort_order: 1
+                        updated_at: "2025-03-10 18:35:00"
+                        updated_by_name: Alex Scout
+                        data:
+                          action: Book the hall
+                        status: null
+                        due_on: null
+                    meta: null
+        default:
+          $ref: "#/components/responses/V3Error"
+      operationId: post_v3_forms_By_formId_By_completionId_items_By_fieldKey_By_itemKey
+  "/v3/forms/{formId}/{completionId}/items/{fieldKey}/{itemKey}/delete":
+    post:
+      summary: Delete one row of a form completion's table field
+      description: "Request: inferred from the web app's code. Response: not read by the web app's code."
+      tags: [ Forms ]
+      x-source:
+        request: inferred
+        response: unknown
+      parameters:
+        - name: formId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: completionId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: fieldKey
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: itemKey
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          "application/x-www-form-urlencoded":
+            schema:
+              type: object
+              properties:
+                section_id:
+                  type: string
+              required: [ section_id ]
+            example:
+              section_id: "3100"
+      responses:
+        "200":
+          description: Success. The web app ignores the body.
+          content:
+            "application/json":
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: boolean
+                  error:
+                    type: object
+                    nullable: true
+                    description: "`null` on success."
+                  data: { }
+                  meta:
+                    type: object
+                    nullable: true
+        default:
+          $ref: "#/components/responses/V3Error"
+      operationId: post_v3_forms_By_formId_By_completionId_items_By_fieldKey_By_itemKey_delete
   "/v3/forms/{formId}/{completionId}/state":
     post:
       summary: Change a form completion's state
@@ -43673,7 +44887,7 @@ paths:
               facilityid: "-1"
       responses:
         "200":
-          description: "`getMarkers` returns a bare array; `addFacility` returns `ok` and the facility ID."
+          description: "`getMarkers` returns a bare array; `addFacility` returns `ok` and the facility ID; `locationSearch` uses a `data` envelope."
           content:
             "application/json":
               schema:
@@ -43708,7 +44922,7 @@ paths:
             type: string
       responses:
         "200":
-          description: "`getTypes` returns a bare array and `getDetails` a bare object; `locationSearch` uses a `data` envelope."
+          description: "`getTypes` returns a bare array and `getDetails` a bare object; `locationSearch` is now POST."
           content:
             "application/json":
               schema:
@@ -43762,7 +44976,7 @@ paths:
               section_id: "3100001"
       responses:
         "200":
-          description: "`getMarkers` returns a bare array; `addFacility` returns `ok` and the facility ID."
+          description: "`getMarkers` returns a bare array; `addFacility` returns `ok` and the facility ID; `locationSearch` uses a `data` envelope."
           content:
             "application/json":
               schema:
@@ -43798,7 +45012,7 @@ paths:
             enum: [ getTypes ]
       responses:
         "200":
-          description: "`getTypes` returns a bare array and `getDetails` a bare object; `locationSearch` uses a `data` envelope."
+          description: "`getTypes` returns a bare array and `getDetails` a bare object; `locationSearch` is now POST."
           content:
             "application/json":
               schema:
@@ -43817,8 +45031,12 @@ paths:
   "/ext/facilities/?action=locationSearch":
     get:
       summary: Search for a location
-      description: "Request: inferred from the web app's code. Response: inferred from the web app's code."
+      description: |-
+        Request: inferred from the web app's code. Response: inferred from the web app's code.
+
+        Deprecated: not found in the web app's code as of 2026-12-01 (now sent as POST)
       tags: [ Facilities ]
+      deprecated: true
       x-source:
         request: inferred
         response: inferred
@@ -43850,7 +45068,7 @@ paths:
             type: string
       responses:
         "200":
-          description: "`getTypes` returns a bare array and `getDetails` a bare object; `locationSearch` uses a `data` envelope."
+          description: "`getTypes` returns a bare array and `getDetails` a bare object; `locationSearch` is now POST."
           content:
             "application/json":
               schema:
@@ -43881,7 +45099,74 @@ paths:
                     meta: null
         default:
           $ref: "#/components/responses/ExtError"
-      operationId: ext_facilities_locationSearch
+      operationId: ext_facilities_locationSearch_get
+    post:
+      summary: Search for a location
+      description: "Request: inferred from the web app's code. Response: inferred from the web app's code."
+      tags: [ Facilities ]
+      x-source:
+        request: inferred
+        response: inferred
+      parameters:
+        - name: action
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [ locationSearch ]
+      requestBody:
+        content:
+          "application/x-www-form-urlencoded":
+            schema:
+              type: object
+              properties:
+                query:
+                  type: string
+                  description: Place name to search for.
+                multi:
+                  type: string
+                  enum: [ "true" ]
+                  description: "The web app always sends `true`."
+                viewbox:
+                  type: string
+                  description: "Map bounds as `west,north,east,south`, to bias results; optional."
+            example:
+              query: Exampleton
+              multi: "true"
+      responses:
+        "200":
+          description: "`getMarkers` returns a bare array; `addFacility` returns `ok` and the facility ID; `locationSearch` uses a `data` envelope."
+          content:
+            "application/json":
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: boolean
+                  error:
+                    type: object
+                    nullable: true
+                    description: "`null` on success."
+                  data:
+                    $ref: "#/components/schemas/FacilityLocationSearchResponse"
+                  meta:
+                    type: object
+                    nullable: true
+              examples:
+                locationSearch:
+                  value:
+                    status: true
+                    error: null
+                    data:
+                      - display_name: Exampleton, Exampleshire, United Kingdom
+                        lat: "54.9000"
+                        lon: "-1.6000"
+                        address:
+                          country_code: gb
+                    meta: null
+        default:
+          $ref: "#/components/responses/ExtError"
+      operationId: ext_facilities_locationSearch_post
   "/ext/legacy/?action=getSelectBy":
     get:
       summary: Get members for a selection
@@ -47664,7 +48949,7 @@ paths:
                   description: "What to lock, for example `campaign_{id}`."
                 duration:
                   type: integer
-                  description: Lock length in seconds.
+                  description: "Lock length in seconds; the web app always sends `60`."
                 type:
                   type: string
                   enum: [ read, write ]
@@ -47672,9 +48957,25 @@ paths:
                   type: boolean
                 write_allowed:
                   type: boolean
+                lock_id:
+                  type: integer
+                  description: Existing lock to renew.
+                lease:
+                  type: boolean
+                  description: "Sent as `true` for a lease lock, otherwise left out."
+                strict:
+                  type: boolean
+                  description: "Sent as `true` for a strict lock, otherwise left out."
+            example:
+              section_id: "45001"
+              item: campaign_9100001
+              type: write
+              read_allowed: true
+              write_allowed: true
+              duration: 60
       responses:
         "200":
-          description: "`obtain` returns the new `data.lock_id`; `clear` returns `status: true`."
+          description: "`lock_id` is `false` when another user holds the lock; `held_by` then names them."
           content:
             "application/json":
               schema:
@@ -47697,7 +48998,9 @@ paths:
                     status: true
                     error: null
                     data:
-                      lock_id: "7700001"
+                      lock_id: 7700001
+                      held_by: null
+                      lease_minutes: null
                     meta: null
         default:
           $ref: "#/components/responses/ExtError"
@@ -48116,8 +49419,12 @@ paths:
   "/v3/generic/search/{sectionId}/remote":
     get:
       summary: Run remote search
-      description: "Request: inferred from the web app's code. Response: inferred from the web app's code."
+      description: |-
+        Request: inferred from the web app's code. Response: inferred from the web app's code.
+
+        Deprecated: not found in the web app's code as of 2026-12-01; now sent as POST
       tags: [ Generic ]
+      deprecated: true
       x-source:
         request: inferred
         response: inferred
@@ -48174,6 +49481,74 @@ paths:
         default:
           $ref: "#/components/responses/V3Error"
       operationId: get_v3_generic_search_By_sectionId_remote
+    post:
+      summary: Run remote search
+      description: |-
+        Request: inferred from the web app's code. Response: inferred from the web app's code.
+
+        Replaces the GET form, which sent the same values as query parameters.
+      tags: [ Generic ]
+      x-source:
+        request: inferred
+        response: inferred
+      parameters:
+        - name: sectionId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          "application/x-www-form-urlencoded":
+            schema:
+              type: object
+              properties:
+                q:
+                  type: string
+                term_id:
+                  type: string
+              required: [ q, term_id ]
+            example:
+              q: Alex
+              term_id: "6100"
+      responses:
+        "200":
+          description: Result groups, one per remote search type.
+          content:
+            "application/json":
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: boolean
+                  error:
+                    type: object
+                    nullable: true
+                    description: "`null` on success."
+                  data:
+                    $ref: "#/components/schemas/GenericRemoteSearchResponse"
+                  meta:
+                    type: object
+                    nullable: true
+              examples:
+                default:
+                  value:
+                    status: true
+                    error: null
+                    data:
+                      groups:
+                        - type: members
+                          label: Members
+                          total: 1
+                          see_all: null
+                          items:
+                            - title: Alex Scout
+                              subtext: Example Troop
+                    meta: null
+        default:
+          $ref: "#/components/responses/V3Error"
+      operationId: post_v3_generic_search_By_sectionId_remote
   "/v3/generic/select/{sectionId}/patrols/{patrolId}":
     get:
       summary: Get member IDs in a patrol
@@ -48371,11 +49746,11 @@ paths:
           $ref: "#/components/responses/V3Error"
       operationId: get_v3_menu_preferences_By_sectionId
     post:
-      summary: Set hidden menu items
+      summary: Set hidden menu items or a group order
       description: |-
         Request: inferred from the web app's code. Response: inferred from the web app's code.
 
-        Replaces the whole hidden list.
+        Replaces the whole hidden list; `order_group` and `order` also replace one group's order.
       tags: [ Generic ]
       x-source:
         request: inferred
@@ -48397,6 +49772,14 @@ paths:
                   type: array
                   items:
                     type: string
+                order_group:
+                  type: string
+                  description: Menu group whose order is being set.
+                order:
+                  type: array
+                  items:
+                    type: string
+                  description: "Item references in the chosen order; an empty list clears the group's order."
               required: [ hidden ]
             example:
               hidden: [ ext.members.contact ]
@@ -48510,6 +49893,265 @@ paths:
         default:
           $ref: "#/components/responses/V3Error"
       operationId: get_v3_ai_generators_trustees_By_sectionId
+  "/v3/ai/insights/{sectionId}/conversations":
+    get:
+      summary: List AI insights conversations
+      description: |-
+        Request: inferred from the web app's code. Response: inferred from the web app's code.
+
+        Also carries the allowance usage, the kill switch and the starter suggestions.
+      tags: [ AI ]
+      x-source:
+        request: inferred
+        response: inferred
+      parameters:
+        - name: sectionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: The section's conversations and usage.
+          content:
+            "application/json":
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: boolean
+                  error:
+                    type: object
+                    nullable: true
+                    description: "`null` on success."
+                  data:
+                    $ref: "#/components/schemas/AiInsightsConversationList"
+                  meta:
+                    type: object
+                    nullable: true
+              examples:
+                default:
+                  value:
+                    status: true
+                    error: null
+                    data:
+                      conversations:
+                        - id: 8100001
+                          title: Camp numbers
+                          has_questions: true
+                      max: 100
+                      usage:
+                        percent_used: 12
+                        window_days: 30
+                        available_from: null
+                        can_buy: true
+                      killed: false
+                      suggestions:
+                        - key: attendance_trend
+                          title: Attendance trend
+                          question: "How has attendance changed this term?"
+                          prefill: "How has attendance changed this term?"
+                    meta: null
+        default:
+          $ref: "#/components/responses/V3Error"
+      operationId: get_v3_ai_insights_By_sectionId_conversations
+    post:
+      summary: Start an AI insights conversation
+      description: "Request: inferred from the web app's code. Response: inferred from the web app's code."
+      tags: [ AI ]
+      x-source:
+        request: inferred
+        response: inferred
+      parameters:
+        - name: sectionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: The new conversation and the section's updated list.
+          content:
+            "application/json":
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: boolean
+                  error:
+                    type: object
+                    nullable: true
+                    description: "`null` on success."
+                  data:
+                    $ref: "#/components/schemas/AiInsightsConversationChange"
+                  meta:
+                    type: object
+                    nullable: true
+              examples:
+                default:
+                  value:
+                    status: true
+                    error: null
+                    data:
+                      conversations:
+                        - id: 8100002
+                          title: null
+                          has_questions: false
+                      conversation:
+                        id: 8100002
+                        title: null
+                        has_questions: false
+                    meta: null
+        default:
+          $ref: "#/components/responses/V3Error"
+      operationId: post_v3_ai_insights_By_sectionId_conversations
+  "/v3/ai/insights/{sectionId}/conversations/{conversationId}/delete":
+    post:
+      summary: Delete an AI insights conversation
+      description: "Request: inferred from the web app's code. Response: inferred from the web app's code."
+      tags: [ AI ]
+      x-source:
+        request: inferred
+        response: inferred
+      parameters:
+        - name: sectionId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: conversationId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: "The section's remaining conversations in `data.conversations`."
+          content:
+            "application/json":
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: boolean
+                  error:
+                    type: object
+                    nullable: true
+                    description: "`null` on success."
+                  data:
+                    $ref: "#/components/schemas/AiInsightsConversationChange"
+                  meta:
+                    type: object
+                    nullable: true
+              examples:
+                default:
+                  value:
+                    status: true
+                    error: null
+                    data:
+                      conversations: [ ]
+                    meta: null
+        default:
+          $ref: "#/components/responses/V3Error"
+      operationId: post_v3_ai_insights_By_sectionId_conversations_By_conversationId_delete
+  "/v3/ai/insights/{sectionId}/people":
+    get:
+      summary: List people that can be mentioned in an AI insights question
+      description: "Request: inferred from the web app's code. Response: inferred from the web app's code."
+      tags: [ AI ]
+      x-source:
+        request: inferred
+        response: inferred
+      parameters:
+        - name: sectionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: "`data.people`; the web app also passes this URL to the chat widget as its mention source."
+          content:
+            "application/json":
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: boolean
+                  error:
+                    type: object
+                    nullable: true
+                    description: "`null` on success."
+                  data:
+                    $ref: "#/components/schemas/AiInsightsPeople"
+                  meta:
+                    type: object
+                    nullable: true
+              examples:
+                default:
+                  value:
+                    status: true
+                    error: null
+                    data:
+                      people:
+                        - id: 2100001
+                          name: Alex Scout
+                    meta: null
+        default:
+          $ref: "#/components/responses/V3Error"
+      operationId: get_v3_ai_insights_By_sectionId_people
+  "/v3/ai/insights/{sectionId}/suggestions":
+    post:
+      summary: Record a starter suggestion being shown or used
+      description: "Request: inferred from the web app's code. Response: not read by the web app's code."
+      tags: [ AI ]
+      x-source:
+        request: inferred
+        response: unknown
+      parameters:
+        - name: sectionId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          "application/x-www-form-urlencoded":
+            schema:
+              type: object
+              properties:
+                key:
+                  type: string
+                  description: "The suggestion's `key` from the conversations list."
+                event:
+                  type: string
+                  enum: [ shown, used ]
+              required: [ key, event ]
+            example:
+              key: attendance_trend
+              event: shown
+      responses:
+        "200":
+          description: Success. The web app ignores the reply and the result of the call.
+          content:
+            "application/json":
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: boolean
+                  error:
+                    type: object
+                    nullable: true
+                    description: "`null` on success."
+                  data: { }
+                  meta:
+                    type: object
+                    nullable: true
+        default:
+          $ref: "#/components/responses/V3Error"
+      operationId: post_v3_ai_insights_By_sectionId_suggestions
   "/ext/generic/downloads/?action=get":
     get:
       summary: Download a file from the manifest
@@ -48993,7 +50635,10 @@ paths:
         Request: inferred from the web app's code. Response: inferred from the web app's code.
 
         `getDetails` is the legacy pane base-class call and no current screen is known to use it.
+
+        Deprecated: not found in the web app's code as of 2026-12-01
       tags: [ Parent Portal ]
+      deprecated: true
       x-source:
         request: inferred
         response: inferred
@@ -57950,8 +59595,10 @@ paths:
                   description: Due date, must be in the future.
                 payment_amount:
                   type: string
+                  description: "Not sent when `payment_shared_event` is set."
                 payment_code:
                   type: string
+                  description: Only sent where HQ payment codes are configured.
                 payment_shared_event:
                   type: string
                 payment_existing_attendees:
@@ -58495,11 +60142,10 @@ paths:
         Request: inferred from the web app's code. Response: inferred from the web app's code.
 
         `updateBatch` adds a record when `id` is `0`, otherwise edits it. `addInvoice`
-        edits an existing invoice when `invoiceid` is sent. The `put`, `commitTemp` and
-        `revertTemp` actions (and their `invoice`, `event` and `safeguarding` prefixed
-        variants, e.g. `invoiceAttachmentsPut`) belong to the file attachment widget.
-        `*Put` uploads a file (`qqfile`); large files are sent in chunks and finished
-        with `completePut` (an upload GUID) and `size`.
+        edits an existing invoice when `invoiceid` is sent. The `invoiceAttachmentsPut`,
+        `invoiceAttachmentsCommitTemp` and `invoiceAttachmentsRevertTemp` actions belong
+        to the receipt upload widget. `*Put` uploads a file (`qqfile`); large files are
+        sent in chunks and finished with `completePut` (an upload GUID) and `size`.
       tags: [ Finances ]
       x-source:
         request: inferred
@@ -58550,11 +60196,10 @@ paths:
         Request: inferred from the web app's code. Response: inferred from the web app's code.
 
         `updateBatch` adds a record when `id` is `0`, otherwise edits it. `addInvoice`
-        edits an existing invoice when `invoiceid` is sent. The `put`, `commitTemp` and
-        `revertTemp` actions (and their `invoice`, `event` and `safeguarding` prefixed
-        variants, e.g. `invoiceAttachmentsPut`) belong to the file attachment widget.
-        `*Put` uploads a file (`qqfile`); large files are sent in chunks and finished
-        with `completePut` (an upload GUID) and `size`.
+        edits an existing invoice when `invoiceid` is sent. The `invoiceAttachmentsPut`,
+        `invoiceAttachmentsCommitTemp` and `invoiceAttachmentsRevertTemp` actions belong
+        to the receipt upload widget. `*Put` uploads a file (`qqfile`); large files are
+        sent in chunks and finished with `completePut` (an upload GUID) and `size`.
       tags: [ Finances ]
       x-source:
         request: inferred
@@ -58599,11 +60244,10 @@ paths:
         Request: inferred from the web app's code. Response: inferred from the web app's code.
 
         `updateBatch` adds a record when `id` is `0`, otherwise edits it. `addInvoice`
-        edits an existing invoice when `invoiceid` is sent. The `put`, `commitTemp` and
-        `revertTemp` actions (and their `invoice`, `event` and `safeguarding` prefixed
-        variants, e.g. `invoiceAttachmentsPut`) belong to the file attachment widget.
-        `*Put` uploads a file (`qqfile`); large files are sent in chunks and finished
-        with `completePut` (an upload GUID) and `size`.
+        edits an existing invoice when `invoiceid` is sent. The `invoiceAttachmentsPut`,
+        `invoiceAttachmentsCommitTemp` and `invoiceAttachmentsRevertTemp` actions belong
+        to the receipt upload widget. `*Put` uploads a file (`qqfile`); large files are
+        sent in chunks and finished with `completePut` (an upload GUID) and `size`.
       tags: [ Finances ]
       x-source:
         request: inferred
@@ -58663,11 +60307,10 @@ paths:
         Request: inferred from the web app's code. Response: not read by the web app's code.
 
         `updateBatch` adds a record when `id` is `0`, otherwise edits it. `addInvoice`
-        edits an existing invoice when `invoiceid` is sent. The `put`, `commitTemp` and
-        `revertTemp` actions (and their `invoice`, `event` and `safeguarding` prefixed
-        variants, e.g. `invoiceAttachmentsPut`) belong to the file attachment widget.
-        `*Put` uploads a file (`qqfile`); large files are sent in chunks and finished
-        with `completePut` (an upload GUID) and `size`.
+        edits an existing invoice when `invoiceid` is sent. The `invoiceAttachmentsPut`,
+        `invoiceAttachmentsCommitTemp` and `invoiceAttachmentsRevertTemp` actions belong
+        to the receipt upload widget. `*Put` uploads a file (`qqfile`); large files are
+        sent in chunks and finished with `completePut` (an upload GUID) and `size`.
       tags: [ Finances ]
       x-source:
         request: inferred
@@ -58720,13 +60363,14 @@ paths:
       description: |-
         Request: inferred from the web app's code. Response: inferred from the web app's code.
 
-        `finaliseInvoice` changes data despite being a GET. `printInvoice` returns a
-        printable document. The `config` and `manifest` actions belong to the file
-        attachment widget; the `invoice`, `event` and `safeguarding` prefixed variants
-        select which kind of attachment it is acting on.
+        `printInvoice` returns a printable document. `invoiceAttachmentsConfig` and
+        `invoiceAttachmentsManifest` belong to the receipt upload widget.
 
         `finaliseInvoice` changes data despite being a GET.
+
+        Deprecated: not found in the web app's code as of 2026-12-01 (now sent as POST)
       tags: [ Finances ]
+      deprecated: true
       x-source:
         request: inferred
         response: inferred
@@ -58762,17 +60406,62 @@ paths:
                     ok: true
         default:
           $ref: "#/components/responses/ExtError"
-      operationId: ext_finances_invoices_finaliseInvoice
+      operationId: ext_finances_invoices_finaliseInvoice_get
+    post:
+      summary: Finalise an invoice
+      description: |-
+        Request: inferred from the web app's code. Response: inferred from the web app's code.
+
+        `updateBatch` adds a record when `id` is `0`, otherwise edits it. `addInvoice`
+        edits an existing invoice when `invoiceid` is sent. The `invoiceAttachmentsPut`,
+        `invoiceAttachmentsCommitTemp` and `invoiceAttachmentsRevertTemp` actions belong
+        to the receipt upload widget. `*Put` uploads a file (`qqfile`); large files are
+        sent in chunks and finished with `completePut` (an upload GUID) and `size`.
+      tags: [ Finances ]
+      x-source:
+        request: inferred
+        response: inferred
+      parameters:
+        - name: action
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [ finaliseInvoice ]
+        - name: sectionid
+          in: query
+          required: false
+          description: Section ID.
+          schema:
+            type: string
+        - name: invoiceid
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Result.
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/OkResponse"
+              examples:
+                finaliseInvoice:
+                  summary: finaliseInvoice
+                  value:
+                    ok: true
+        default:
+          $ref: "#/components/responses/ExtError"
+      operationId: ext_finances_invoices_finaliseInvoice_post
   "/ext/finances/invoices/?action=getCategories":
     get:
       summary: List budgets
       description: |-
         Request: inferred from the web app's code. Response: inferred from the web app's code.
 
-        `finaliseInvoice` changes data despite being a GET. `printInvoice` returns a
-        printable document. The `config` and `manifest` actions belong to the file
-        attachment widget; the `invoice`, `event` and `safeguarding` prefixed variants
-        select which kind of attachment it is acting on.
+        `printInvoice` returns a printable document. `invoiceAttachmentsConfig` and
+        `invoiceAttachmentsManifest` belong to the receipt upload widget.
       tags: [ Finances ]
       x-source:
         request: inferred
@@ -58813,10 +60502,8 @@ paths:
       description: |-
         Request: inferred from the web app's code. Response: inferred from the web app's code.
 
-        `finaliseInvoice` changes data despite being a GET. `printInvoice` returns a
-        printable document. The `config` and `manifest` actions belong to the file
-        attachment widget; the `invoice`, `event` and `safeguarding` prefixed variants
-        select which kind of attachment it is acting on.
+        `printInvoice` returns a printable document. `invoiceAttachmentsConfig` and
+        `invoiceAttachmentsManifest` belong to the receipt upload widget.
       tags: [ Finances ]
       x-source:
         request: inferred
@@ -58882,10 +60569,8 @@ paths:
       description: |-
         Request: inferred from the web app's code. Response: inferred from the web app's code.
 
-        `finaliseInvoice` changes data despite being a GET. `printInvoice` returns a
-        printable document. The `config` and `manifest` actions belong to the file
-        attachment widget; the `invoice`, `event` and `safeguarding` prefixed variants
-        select which kind of attachment it is acting on.
+        `printInvoice` returns a printable document. `invoiceAttachmentsConfig` and
+        `invoiceAttachmentsManifest` belong to the receipt upload widget.
       tags: [ Finances ]
       x-source:
         request: inferred
@@ -59562,11 +61247,10 @@ paths:
         Request: inferred from the web app's code. Response: inferred from the web app's code.
 
         `updateBatch` adds a record when `id` is `0`, otherwise edits it. `addInvoice`
-        edits an existing invoice when `invoiceid` is sent. The `put`, `commitTemp` and
-        `revertTemp` actions (and their `invoice`, `event` and `safeguarding` prefixed
-        variants, e.g. `invoiceAttachmentsPut`) belong to the file attachment widget.
-        `*Put` uploads a file (`qqfile`); large files are sent in chunks and finished
-        with `completePut` (an upload GUID) and `size`.
+        edits an existing invoice when `invoiceid` is sent. The `invoiceAttachmentsPut`,
+        `invoiceAttachmentsCommitTemp` and `invoiceAttachmentsRevertTemp` actions belong
+        to the receipt upload widget. `*Put` uploads a file (`qqfile`); large files are
+        sent in chunks and finished with `completePut` (an upload GUID) and `size`.
       tags: [ Finances ]
       x-source:
         request: inferred
@@ -59750,7 +61434,10 @@ paths:
         Request: inferred from the web app's code. Response: not read by the web app's code.
 
         `deleteFile` deletes a draft order despite being a GET.
+
+        Deprecated: not found in the web app's code as of 2026-12-01 (now sent as POST)
       tags: [ Finances ]
+      deprecated: true
       x-source:
         request: inferred
         response: unknown
@@ -59778,7 +61465,44 @@ paths:
                   - $ref: "#/components/schemas/FinanceNzgOrderJob"
         default:
           $ref: "#/components/responses/ExtError"
-      operationId: ext_finances_nzg_shop_deleteFile
+      operationId: ext_finances_nzg_shop_deleteFile_get
+    post:
+      summary: Delete a draft order
+      description: "Request: inferred from the web app's code. Response: not read by the web app's code."
+      tags: [ Finances ]
+      x-source:
+        request: inferred
+        response: unknown
+      parameters:
+        - name: action
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [ deleteFile ]
+        - name: date
+          in: query
+          required: false
+          description: "Order timestamp (`ts` from `getPastOrders`)."
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Result.
+          content:
+            "application/json":
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/FinanceNzgItems"
+                  - $ref: "#/components/schemas/FinanceNzgOrderJob"
+              examples:
+                default:
+                  value:
+                    status: true
+                    error: null
+        default:
+          $ref: "#/components/responses/ExtError"
+      operationId: ext_finances_nzg_shop_deleteFile_post
   "/ext/finances/nzg_shop/?action=deletePickListItem":
     post:
       summary: Delete a pick list item
@@ -59879,7 +61603,10 @@ paths:
         Request: inferred from the web app's code. Response: inferred from the web app's code.
 
         `generateOrders` starts a background job.
+
+        Deprecated: not found in the web app's code as of 2026-12-01 (now sent as POST)
       tags: [ Finances ]
+      deprecated: true
       x-source:
         request: inferred
         response: inferred
@@ -59931,15 +61658,73 @@ paths:
                     meta: null
         default:
           $ref: "#/components/responses/ExtError"
-      operationId: ext_finances_nzg_shop_generateOrders
+      operationId: ext_finances_nzg_shop_generateOrders_get
+    post:
+      summary: Generate orders
+      description: |-
+        Request: inferred from the web app's code. Response: inferred from the web app's code.
+
+        `generateOrders` starts a background job.
+      tags: [ Finances ]
+      x-source:
+        request: inferred
+        response: inferred
+      parameters:
+        - name: action
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [ generateOrders ]
+        - name: section_id
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: mode
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [ draft, live ]
+      responses:
+        "200":
+          description: Result.
+          content:
+            "application/json":
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: boolean
+                  error:
+                    type: object
+                    nullable: true
+                    description: "`null` on success."
+                  data:
+                    $ref: "#/components/schemas/FinanceNzgOrderJobData"
+                  meta:
+                    type: object
+                    nullable: true
+              examples:
+                generateOrders:
+                  summary: generateOrders
+                  value:
+                    status: true
+                    error: null
+                    data:
+                      job_info: { }
+                    meta: null
+        default:
+          $ref: "#/components/responses/ExtError"
+      operationId: ext_finances_nzg_shop_generateOrders_post
   "/ext/finances/nzg_shop/?action=getPastOrders":
     get:
       summary: List past orders
       description: |-
         Request: inferred from the web app's code. Response: inferred from the web app's code.
 
-        `deleteFile` deletes a draft order despite being a GET. `generateOrders` starts
-        a background job. `downloadOrder` returns a document.
+        `downloadOrder` returns a document.
       tags: [ Finances ]
       x-source:
         request: inferred
@@ -59975,8 +61760,7 @@ paths:
       description: |-
         Request: inferred from the web app's code. Response: inferred from the web app's code.
 
-        `deleteFile` deletes a draft order despite being a GET. `generateOrders` starts
-        a background job. `downloadOrder` returns a document.
+        `downloadOrder` returns a document.
       tags: [ Finances ]
       x-source:
         request: inferred
@@ -60021,8 +61805,7 @@ paths:
       description: |-
         Request: inferred from the web app's code. Response: inferred from the web app's code.
 
-        `deleteFile` deletes a draft order despite being a GET. `generateOrders` starts
-        a background job. `downloadOrder` returns a document.
+        `downloadOrder` returns a document.
       tags: [ Finances ]
       x-source:
         request: inferred
@@ -62107,6 +63890,1591 @@ paths:
         default:
           $ref: "#/components/responses/ExtError"
       operationId: ext_finances_shop_photos_revertTemp
+  "/v3/finances/shop/{sectionId}":
+    get:
+      summary: Shop items and settings
+      description: "Request: inferred from the web app's code. Response: inferred from the web app's code."
+      tags: [ Finances ]
+      x-source:
+        request: inferred
+        response: inferred
+      parameters:
+        - name: sectionId
+          in: path
+          required: true
+          description: Section ID.
+          schema:
+            type: string
+        - name: include_archived
+          in: query
+          required: false
+          description: Also return archived items.
+          schema:
+            type: string
+            enum: [ "true" ]
+      responses:
+        "200":
+          description: "`meta` holds `currency`, `accounts` (payment accounts the section can use), `accounts_restricted` and `has_archived_items`."
+          content:
+            "application/json":
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: boolean
+                  error:
+                    type: object
+                    nullable: true
+                    description: "`null` on success."
+                  data:
+                    $ref: "#/components/schemas/FinanceShopItems"
+                  meta:
+                    type: object
+                    nullable: true
+              examples:
+                default:
+                  value:
+                    status: true
+                    error: null
+                    data:
+                      items:
+                        - item_id: 7300001
+                          name: Group scarf
+                          description: Group scarf.
+                          type: item
+                          currency: GBP
+                          price: "5.00"
+                          visible: true
+                          archived: false
+                          owned: true
+                          owner_section_name: null
+                          purchase_deadline: null
+                          delivery_collect: true
+                          delivery_ship: false
+                          shipping_fee: "0.00"
+                          photos: [ ]
+                          questions: [ ]
+                          variants:
+                            - variant_id: 7400001
+                              label: ""
+                              options: null
+                              price: "5.00"
+                              stock: null
+                              reserved: 0
+                      settings:
+                        account_id: 7600001
+                        enabled: true
+                        notify_new_orders: false
+                        auto_cancel_unpaid_days: 7
+                        account_available: true
+                    meta: null
+        default:
+          $ref: "#/components/responses/V3Error"
+      operationId: get_v3_finances_shop_By_sectionId
+  "/v3/finances/shop/{sectionId}/items":
+    post:
+      summary: Create a shop item or ticket
+      description: |-
+        Request: inferred from the web app's code. Response: inferred from the web app's code.
+
+        Photos are attached afterwards with the shop photos upload widget (`/ext/finances/shop/photos/`), and sharing with `items/{itemId}/sharing`.
+      tags: [ Finances ]
+      x-source:
+        request: inferred
+        response: inferred
+      parameters:
+        - name: sectionId
+          in: path
+          required: true
+          description: Section ID.
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          "application/x-www-form-urlencoded":
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                description:
+                  type: string
+                price:
+                  type: string
+                  description: Decimal with two places.
+                type:
+                  type: string
+                  enum: [ item, ticket ]
+                  description: Create only.
+                purchase_deadline:
+                  type: string
+                  description: Tickets only.
+                delivery_collect:
+                  type: string
+                  enum: [ "true", "false" ]
+                delivery_ship:
+                  type: string
+                  enum: [ "true", "false" ]
+                shipping_fee:
+                  type: string
+                  description: "`0` unless `delivery_ship` is `true`."
+                visible:
+                  type: string
+                  enum: [ "true", "false" ]
+                "questions[<n>][prompt]":
+                  type: string
+                "questions[<n>][required]":
+                  type: string
+                  enum: [ "true", "false" ]
+                "variants[<n>][variant_id]":
+                  type: string
+                  description: Present when editing an existing variant.
+                "variants[<n>][label]":
+                  type: string
+                  description: Empty for the single variant of an item without options.
+                "variants[<n>][options][<name>]":
+                  type: string
+                  description: "Value of the option `name` for this variant."
+                "variants[<n>][price]":
+                  type: string
+                "variants[<n>][stock]":
+                  type: string
+                  description: Omitted for unlimited stock.
+                "variants[<n>][stock_was]":
+                  type: string
+                  description: Stock the editor loaded, so the server can detect a concurrent change.
+              required: [ name ]
+              additionalProperties: true
+            example:
+              name: Group scarf
+              description: Group scarf.
+              price: "5.00"
+              type: item
+              delivery_collect: "true"
+              delivery_ship: "false"
+              shipping_fee: "0"
+              visible: "true"
+              "variants[0][label]": ""
+              "variants[0][price]": "5.00"
+      responses:
+        "200":
+          description: The saved item.
+          content:
+            "application/json":
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: boolean
+                  error:
+                    type: object
+                    nullable: true
+                    description: "`null` on success."
+                  data:
+                    type: object
+                    properties:
+                      item:
+                        $ref: "#/components/schemas/FinanceShopItem"
+                    additionalProperties: true
+                  meta:
+                    type: object
+                    nullable: true
+        default:
+          $ref: "#/components/responses/V3Error"
+      operationId: post_v3_finances_shop_By_sectionId_items
+  "/v3/finances/shop/{sectionId}/items/{itemId}":
+    post:
+      summary: Update a shop item or ticket
+      description: "Request: inferred from the web app's code. Response: inferred from the web app's code."
+      tags: [ Finances ]
+      x-source:
+        request: inferred
+        response: inferred
+      parameters:
+        - name: sectionId
+          in: path
+          required: true
+          description: Section ID.
+          schema:
+            type: string
+        - name: itemId
+          in: path
+          required: true
+          description: Shop item ID.
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          "application/x-www-form-urlencoded":
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                description:
+                  type: string
+                price:
+                  type: string
+                  description: Decimal with two places.
+                purchase_deadline:
+                  type: string
+                  description: Tickets only.
+                delivery_collect:
+                  type: string
+                  enum: [ "true", "false" ]
+                delivery_ship:
+                  type: string
+                  enum: [ "true", "false" ]
+                shipping_fee:
+                  type: string
+                  description: "`0` unless `delivery_ship` is `true`."
+                visible:
+                  type: string
+                  enum: [ "true", "false" ]
+                "questions[<n>][prompt]":
+                  type: string
+                "questions[<n>][required]":
+                  type: string
+                  enum: [ "true", "false" ]
+                "variants[<n>][variant_id]":
+                  type: string
+                  description: Present when editing an existing variant.
+                "variants[<n>][label]":
+                  type: string
+                  description: Empty for the single variant of an item without options.
+                "variants[<n>][options][<name>]":
+                  type: string
+                  description: "Value of the option `name` for this variant."
+                "variants[<n>][price]":
+                  type: string
+                "variants[<n>][stock]":
+                  type: string
+                  description: Omitted for unlimited stock.
+                "variants[<n>][stock_was]":
+                  type: string
+                  description: Stock the editor loaded, so the server can detect a concurrent change.
+              required: [ name ]
+              additionalProperties: true
+            example:
+              name: Group scarf
+              description: Group scarf.
+              price: "5.00"
+              delivery_collect: "true"
+              delivery_ship: "false"
+              shipping_fee: "0"
+              visible: "true"
+              "variants[0][label]": ""
+              "variants[0][price]": "5.00"
+      responses:
+        "200":
+          description: The saved item.
+          content:
+            "application/json":
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: boolean
+                  error:
+                    type: object
+                    nullable: true
+                    description: "`null` on success."
+                  data:
+                    type: object
+                    properties:
+                      item:
+                        $ref: "#/components/schemas/FinanceShopItem"
+                    additionalProperties: true
+                  meta:
+                    type: object
+                    nullable: true
+        default:
+          $ref: "#/components/responses/V3Error"
+      operationId: post_v3_finances_shop_By_sectionId_items_By_itemId
+  "/v3/finances/shop/{sectionId}/items/{itemId}/attendees":
+    get:
+      summary: Ticket holders for a ticket item
+      description: |-
+        Request: inferred from the web app's code. Response: inferred from the web app's code.
+
+        Ticket items only.
+      tags: [ Finances ]
+      x-source:
+        request: inferred
+        response: inferred
+      parameters:
+        - name: sectionId
+          in: path
+          required: true
+          description: Section ID.
+          schema:
+            type: string
+        - name: itemId
+          in: path
+          required: true
+          description: Shop item ID.
+          schema:
+            type: string
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: format
+          in: query
+          required: false
+          description: Download the list as a CSV document instead.
+          schema:
+            type: string
+            enum: [ csv ]
+      responses:
+        "200":
+          description: "`meta.next_page` is the next page number, or `false` on the last page."
+          content:
+            "application/json":
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: boolean
+                  error:
+                    type: object
+                    nullable: true
+                    description: "`null` on success."
+                  data:
+                    type: object
+                    properties:
+                      attendees:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            member:
+                              type: object
+                              additionalProperties: true
+                            quantity:
+                              type: integer
+                            variant_label:
+                              type: string
+                            payment_status:
+                              type: string
+                            section_name:
+                              type: string
+                            answers:
+                              type: array
+                              items:
+                                type: object
+                                additionalProperties: true
+                          additionalProperties: true
+                    additionalProperties: true
+                  meta:
+                    type: object
+                    nullable: true
+        default:
+          $ref: "#/components/responses/V3Error"
+      operationId: get_v3_finances_shop_By_sectionId_items_By_itemId_attendees
+  "/v3/finances/shop/{sectionId}/items/{itemId}/delete":
+    post:
+      summary: Archive a shop item
+      description: |-
+        Request: inferred from the web app's code. Response: inferred from the web app's code.
+
+        Archives the item; `permanent-delete` removes it for good.
+      tags: [ Finances ]
+      x-source:
+        request: inferred
+        response: inferred
+      parameters:
+        - name: sectionId
+          in: path
+          required: true
+          description: Section ID.
+          schema:
+            type: string
+        - name: itemId
+          in: path
+          required: true
+          description: Shop item ID.
+          schema:
+            type: string
+      responses:
+        "200":
+          description: "Done; the reply body is not read."
+          content:
+            "application/json":
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: boolean
+                  error:
+                    type: object
+                    nullable: true
+                    description: "`null` on success."
+                  data: { }
+                  meta:
+                    type: object
+                    nullable: true
+        default:
+          $ref: "#/components/responses/V3Error"
+      operationId: post_v3_finances_shop_By_sectionId_items_By_itemId_delete
+  "/v3/finances/shop/{sectionId}/items/{itemId}/duplicate":
+    post:
+      summary: Duplicate a shop item
+      description: "Request: inferred from the web app's code. Response: inferred from the web app's code."
+      tags: [ Finances ]
+      x-source:
+        request: inferred
+        response: inferred
+      parameters:
+        - name: sectionId
+          in: path
+          required: true
+          description: Section ID.
+          schema:
+            type: string
+        - name: itemId
+          in: path
+          required: true
+          description: Shop item ID.
+          schema:
+            type: string
+      responses:
+        "200":
+          description: The new item's ID.
+          content:
+            "application/json":
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: boolean
+                  error:
+                    type: object
+                    nullable: true
+                    description: "`null` on success."
+                  data:
+                    type: object
+                    properties:
+                      item_id: { }
+                    additionalProperties: true
+                  meta:
+                    type: object
+                    nullable: true
+        default:
+          $ref: "#/components/responses/V3Error"
+      operationId: post_v3_finances_shop_By_sectionId_items_By_itemId_duplicate
+  "/v3/finances/shop/{sectionId}/items/{itemId}/orders/download":
+    get:
+      summary: Download an item's orders
+      description: "Request: inferred from the web app's code. Response: inferred from the web app's code."
+      tags: [ Finances ]
+      x-source:
+        request: inferred
+        response: inferred
+      parameters:
+        - name: sectionId
+          in: path
+          required: true
+          description: Section ID.
+          schema:
+            type: string
+        - name: itemId
+          in: path
+          required: true
+          description: Shop item ID.
+          schema:
+            type: string
+        - name: start
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: end
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        "200":
+          description: "Document download (opened in a browser tab); format not shown by the web app code."
+          content:
+            "application/json":
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: boolean
+                  error:
+                    type: object
+                    nullable: true
+                    description: "`null` on success."
+                  data: { }
+                  meta:
+                    type: object
+                    nullable: true
+        default:
+          $ref: "#/components/responses/V3Error"
+      operationId: get_v3_finances_shop_By_sectionId_items_By_itemId_orders_download
+  "/v3/finances/shop/{sectionId}/items/{itemId}/permanent-delete":
+    post:
+      summary: Permanently delete a shop item
+      description: |-
+        Request: inferred from the web app's code. Response: inferred from the web app's code.
+
+        Used on an already archived item.
+      tags: [ Finances ]
+      x-source:
+        request: inferred
+        response: inferred
+      parameters:
+        - name: sectionId
+          in: path
+          required: true
+          description: Section ID.
+          schema:
+            type: string
+        - name: itemId
+          in: path
+          required: true
+          description: Shop item ID.
+          schema:
+            type: string
+      responses:
+        "200":
+          description: "Done; the reply body is not read."
+          content:
+            "application/json":
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: boolean
+                  error:
+                    type: object
+                    nullable: true
+                    description: "`null` on success."
+                  data: { }
+                  meta:
+                    type: object
+                    nullable: true
+        default:
+          $ref: "#/components/responses/V3Error"
+      operationId: post_v3_finances_shop_By_sectionId_items_By_itemId_permanent_delete
+  "/v3/finances/shop/{sectionId}/items/{itemId}/restore":
+    post:
+      summary: Restore an archived shop item
+      description: "Request: inferred from the web app's code. Response: inferred from the web app's code."
+      tags: [ Finances ]
+      x-source:
+        request: inferred
+        response: inferred
+      parameters:
+        - name: sectionId
+          in: path
+          required: true
+          description: Section ID.
+          schema:
+            type: string
+        - name: itemId
+          in: path
+          required: true
+          description: Shop item ID.
+          schema:
+            type: string
+      responses:
+        "200":
+          description: "Done; the reply body is not read."
+          content:
+            "application/json":
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: boolean
+                  error:
+                    type: object
+                    nullable: true
+                    description: "`null` on success."
+                  data: { }
+                  meta:
+                    type: object
+                    nullable: true
+        default:
+          $ref: "#/components/responses/V3Error"
+      operationId: post_v3_finances_shop_By_sectionId_items_By_itemId_restore
+  "/v3/finances/shop/{sectionId}/items/{itemId}/sharing":
+    get:
+      summary: Sections an item can be shared with
+      description: "Request: inferred from the web app's code. Response: inferred from the web app's code."
+      tags: [ Finances ]
+      x-source:
+        request: inferred
+        response: inferred
+      parameters:
+        - name: sectionId
+          in: path
+          required: true
+          description: Section ID.
+          schema:
+            type: string
+        - name: itemId
+          in: path
+          required: true
+          description: Shop item ID.
+          schema:
+            type: string
+      responses:
+        "200":
+          description: "`meta.shop_account_unavailable` is true when the section has no usable payment account."
+          content:
+            "application/json":
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: boolean
+                  error:
+                    type: object
+                    nullable: true
+                    description: "`null` on success."
+                  data:
+                    type: object
+                    properties:
+                      eligible:
+                        type: array
+                        description: "Sections the item can be shared with; `shared` marks those it already is."
+                        items:
+                          type: object
+                          properties:
+                            section_id: { }
+                            name:
+                              type: string
+                            shared:
+                              type: boolean
+                          additionalProperties: true
+                      ineligible:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties: true
+                      locked:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties: true
+                      owner:
+                        type: object
+                        nullable: true
+                        description: The owning section when the item is shared in.
+                        additionalProperties: true
+                    additionalProperties: true
+                  meta:
+                    type: object
+                    nullable: true
+        default:
+          $ref: "#/components/responses/V3Error"
+      operationId: get_v3_finances_shop_By_sectionId_items_By_itemId_sharing
+    post:
+      summary: Set the sections an item is shared with
+      description: "Request: inferred from the web app's code. Response: inferred from the web app's code."
+      tags: [ Finances ]
+      x-source:
+        request: inferred
+        response: inferred
+      parameters:
+        - name: sectionId
+          in: path
+          required: true
+          description: Section ID.
+          schema:
+            type: string
+        - name: itemId
+          in: path
+          required: true
+          description: Shop item ID.
+          schema:
+            type: string
+      requestBody:
+        content:
+          "application/x-www-form-urlencoded":
+            schema:
+              type: object
+              properties:
+                "section_ids[<n>]":
+                  type: string
+                  description: "Section ID to share with; repeat for each section."
+                section_ids:
+                  type: string
+                  description: Sent empty, instead of the indexed form, to share with no section.
+              additionalProperties: true
+            example:
+              "section_ids[0]": "45002"
+      responses:
+        "200":
+          description: "Done; the reply body is not read."
+          content:
+            "application/json":
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: boolean
+                  error:
+                    type: object
+                    nullable: true
+                    description: "`null` on success."
+                  data: { }
+                  meta:
+                    type: object
+                    nullable: true
+        default:
+          $ref: "#/components/responses/V3Error"
+      operationId: post_v3_finances_shop_By_sectionId_items_By_itemId_sharing
+  "/v3/finances/shop/{sectionId}/items/{itemId}/unshare":
+    post:
+      summary: Stop sharing a shop item with other sections
+      description: "Request: inferred from the web app's code. Response: inferred from the web app's code."
+      tags: [ Finances ]
+      x-source:
+        request: inferred
+        response: inferred
+      parameters:
+        - name: sectionId
+          in: path
+          required: true
+          description: Section ID.
+          schema:
+            type: string
+        - name: itemId
+          in: path
+          required: true
+          description: Shop item ID.
+          schema:
+            type: string
+      responses:
+        "200":
+          description: "Done; the reply body is not read."
+          content:
+            "application/json":
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: boolean
+                  error:
+                    type: object
+                    nullable: true
+                    description: "`null` on success."
+                  data: { }
+                  meta:
+                    type: object
+                    nullable: true
+        default:
+          $ref: "#/components/responses/V3Error"
+      operationId: post_v3_finances_shop_By_sectionId_items_By_itemId_unshare
+  "/v3/finances/shop/{sectionId}/orders":
+    get:
+      summary: List orders
+      description: "Request: inferred from the web app's code. Response: inferred from the web app's code."
+      tags: [ Finances ]
+      x-source:
+        request: inferred
+        response: inferred
+      parameters:
+        - name: sectionId
+          in: path
+          required: true
+          description: Section ID.
+          schema:
+            type: string
+        - name: view
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [ needs_action, awaiting_payment, completed, all ]
+        - name: search
+          in: query
+          required: false
+          description: Member name, order number or item name.
+          schema:
+            type: string
+        - name: "statuses[]"
+          in: query
+          required: false
+          description: "Order or payment status to include; repeat for several."
+          schema:
+            type: string
+        - name: sort
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [ date, member, total, status ]
+        - name: direction
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [ asc, desc ]
+        - name: page
+          in: query
+          required: false
+          description: From 1.
+          schema:
+            type: string
+        - name: page_size
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: "`meta.total` is the number of matching orders and `meta.counts` the number per status."
+          content:
+            "application/json":
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: boolean
+                  error:
+                    type: object
+                    nullable: true
+                    description: "`null` on success."
+                  data:
+                    type: object
+                    properties:
+                      orders:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/FinanceShopOrder"
+                    additionalProperties: true
+                  meta:
+                    type: object
+                    nullable: true
+        default:
+          $ref: "#/components/responses/V3Error"
+      operationId: get_v3_finances_shop_By_sectionId_orders
+  "/v3/finances/shop/{sectionId}/orders/bulk-cancel":
+    post:
+      summary: Cancel several orders
+      description: "Request: inferred from the web app's code. Response: inferred from the web app's code."
+      tags: [ Finances ]
+      x-source:
+        request: inferred
+        response: inferred
+      parameters:
+        - name: sectionId
+          in: path
+          required: true
+          description: Section ID.
+          schema:
+            type: string
+      requestBody:
+        content:
+          "application/x-www-form-urlencoded":
+            schema:
+              type: object
+              properties:
+                "order_ids[<n>]":
+                  type: string
+                  description: "Order ID; repeat for each order."
+              additionalProperties: true
+            example:
+              "order_ids[0]": "7700001"
+              "order_ids[1]": "7700002"
+      responses:
+        "200":
+          description: Counts of orders cancelled, skipped and blocked.
+          content:
+            "application/json":
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: boolean
+                  error:
+                    type: object
+                    nullable: true
+                    description: "`null` on success."
+                  data:
+                    type: object
+                    properties:
+                      cancelled:
+                        type: integer
+                      skipped:
+                        type: integer
+                      blocked:
+                        type: integer
+                        description: Orders that could not be cancelled without a refund.
+                    additionalProperties: true
+                  meta:
+                    type: object
+                    nullable: true
+        default:
+          $ref: "#/components/responses/V3Error"
+      operationId: post_v3_finances_shop_By_sectionId_orders_bulk_cancel
+  "/v3/finances/shop/{sectionId}/orders/bulk-fulfil":
+    post:
+      summary: Fulfil several orders
+      description: "Request: inferred from the web app's code. Response: inferred from the web app's code."
+      tags: [ Finances ]
+      x-source:
+        request: inferred
+        response: inferred
+      parameters:
+        - name: sectionId
+          in: path
+          required: true
+          description: Section ID.
+          schema:
+            type: string
+      requestBody:
+        content:
+          "application/x-www-form-urlencoded":
+            schema:
+              type: object
+              properties:
+                "order_ids[<n>]":
+                  type: string
+                  description: "Order ID; repeat for each order."
+              additionalProperties: true
+            example:
+              "order_ids[0]": "7700001"
+              "order_ids[1]": "7700002"
+      responses:
+        "200":
+          description: Counts of orders fulfilled and skipped.
+          content:
+            "application/json":
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: boolean
+                  error:
+                    type: object
+                    nullable: true
+                    description: "`null` on success."
+                  data:
+                    type: object
+                    properties:
+                      fulfilled:
+                        type: integer
+                      skipped:
+                        type: integer
+                    additionalProperties: true
+                  meta:
+                    type: object
+                    nullable: true
+        default:
+          $ref: "#/components/responses/V3Error"
+      operationId: post_v3_finances_shop_By_sectionId_orders_bulk_fulfil
+  "/v3/finances/shop/{sectionId}/orders/export":
+    get:
+      summary: Download the orders list
+      description: |-
+        Request: inferred from the web app's code. Response: inferred from the web app's code.
+
+        Takes the filters the orders list is showing.
+      tags: [ Finances ]
+      x-source:
+        request: inferred
+        response: inferred
+      parameters:
+        - name: sectionId
+          in: path
+          required: true
+          description: Section ID.
+          schema:
+            type: string
+        - name: view
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [ needs_action, awaiting_payment, completed, all ]
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: "statuses[]"
+          in: query
+          required: false
+          description: Repeat for several.
+          schema:
+            type: string
+      responses:
+        "200":
+          description: "Document download (opened in a browser tab); format not shown by the web app code."
+          content:
+            "application/json":
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: boolean
+                  error:
+                    type: object
+                    nullable: true
+                    description: "`null` on success."
+                  data: { }
+                  meta:
+                    type: object
+                    nullable: true
+        default:
+          $ref: "#/components/responses/V3Error"
+      operationId: get_v3_finances_shop_By_sectionId_orders_export
+  "/v3/finances/shop/{sectionId}/orders/{orderId}":
+    get:
+      summary: Get an order
+      description: "Request: inferred from the web app's code. Response: inferred from the web app's code."
+      tags: [ Finances ]
+      x-source:
+        request: inferred
+        response: inferred
+      parameters:
+        - name: sectionId
+          in: path
+          required: true
+          description: Section ID.
+          schema:
+            type: string
+        - name: orderId
+          in: path
+          required: true
+          description: Shop order ID.
+          schema:
+            type: string
+      responses:
+        "200":
+          description: "`meta` holds `payment_history`, `refundable_amount` and `manual_payment_voidable`."
+          content:
+            "application/json":
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: boolean
+                  error:
+                    type: object
+                    nullable: true
+                    description: "`null` on success."
+                  data:
+                    $ref: "#/components/schemas/FinanceShopOrderData"
+                  meta:
+                    type: object
+                    nullable: true
+        default:
+          $ref: "#/components/responses/V3Error"
+      operationId: get_v3_finances_shop_By_sectionId_orders_By_orderId
+  "/v3/finances/shop/{sectionId}/orders/{orderId}/cancel":
+    post:
+      summary: Cancel an order
+      description: "Request: inferred from the web app's code. Response: inferred from the web app's code."
+      tags: [ Finances ]
+      x-source:
+        request: inferred
+        response: inferred
+      parameters:
+        - name: sectionId
+          in: path
+          required: true
+          description: Section ID.
+          schema:
+            type: string
+        - name: orderId
+          in: path
+          required: true
+          description: Shop order ID.
+          schema:
+            type: string
+      requestBody:
+        content:
+          "application/x-www-form-urlencoded":
+            schema:
+              type: object
+              properties:
+                restock:
+                  type: string
+                  enum: [ "true", "false" ]
+                  description: Return the stock to the item.
+            example:
+              restock: "true"
+      responses:
+        "200":
+          description: Whether a refund was started or still needs doing by hand.
+          content:
+            "application/json":
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: boolean
+                  error:
+                    type: object
+                    nullable: true
+                    description: "`null` on success."
+                  data:
+                    type: object
+                    properties:
+                      order:
+                        $ref: "#/components/schemas/FinanceShopOrder"
+                      refund_started:
+                        type: boolean
+                      needs_refund:
+                        type: boolean
+                      refund:
+                        description: "Refund details, or null when no refund was started; shape unknown."
+                      refund_error:
+                        type: string
+                        nullable: true
+                    additionalProperties: true
+                  meta:
+                    type: object
+                    nullable: true
+        default:
+          $ref: "#/components/responses/V3Error"
+      operationId: post_v3_finances_shop_By_sectionId_orders_By_orderId_cancel
+  "/v3/finances/shop/{sectionId}/orders/{orderId}/edit":
+    post:
+      summary: Edit an order's lines and delivery address
+      description: "Request: inferred from the web app's code. Response: inferred from the web app's code."
+      tags: [ Finances ]
+      x-source:
+        request: inferred
+        response: inferred
+      parameters:
+        - name: sectionId
+          in: path
+          required: true
+          description: Section ID.
+          schema:
+            type: string
+        - name: orderId
+          in: path
+          required: true
+          description: Shop order ID.
+          schema:
+            type: string
+      requestBody:
+        content:
+          "application/x-www-form-urlencoded":
+            schema:
+              type: object
+              properties:
+                "lines[<n>][line_id]":
+                  type: string
+                  description: Send every line of the order.
+                "lines[<n>][quantity]":
+                  type: string
+                  description: "`0` removes the line; only changeable while the order is open and unpaid or free."
+                "lines[<n>][answers][<m>][question_id]":
+                  type: string
+                "lines[<n>][answers][<m>][answer]":
+                  type: string
+                "shipping[name]":
+                  type: string
+                "shipping[address1]":
+                  type: string
+                "shipping[address2]":
+                  type: string
+                "shipping[address3]":
+                  type: string
+                "shipping[address4]":
+                  type: string
+                "shipping[postcode]":
+                  type: string
+                  description: Shipping fields are sent only for orders that are shipped.
+              additionalProperties: true
+            example:
+              "lines[0][line_id]": "7500001"
+              "lines[0][quantity]": "2"
+      responses:
+        "200":
+          description: The updated order.
+          content:
+            "application/json":
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: boolean
+                  error:
+                    type: object
+                    nullable: true
+                    description: "`null` on success."
+                  data:
+                    $ref: "#/components/schemas/FinanceShopOrderData"
+                  meta:
+                    type: object
+                    nullable: true
+        default:
+          $ref: "#/components/responses/V3Error"
+      operationId: post_v3_finances_shop_By_sectionId_orders_By_orderId_edit
+  "/v3/finances/shop/{sectionId}/orders/{orderId}/fulfil":
+    post:
+      summary: Mark an order fulfilled
+      description: "Request: inferred from the web app's code. Response: inferred from the web app's code."
+      tags: [ Finances ]
+      x-source:
+        request: inferred
+        response: inferred
+      parameters:
+        - name: sectionId
+          in: path
+          required: true
+          description: Section ID.
+          schema:
+            type: string
+        - name: orderId
+          in: path
+          required: true
+          description: Shop order ID.
+          schema:
+            type: string
+      responses:
+        "200":
+          description: "Done; the reply body is not read."
+          content:
+            "application/json":
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: boolean
+                  error:
+                    type: object
+                    nullable: true
+                    description: "`null` on success."
+                  data: { }
+                  meta:
+                    type: object
+                    nullable: true
+        default:
+          $ref: "#/components/responses/V3Error"
+      operationId: post_v3_finances_shop_By_sectionId_orders_By_orderId_fulfil
+  "/v3/finances/shop/{sectionId}/orders/{orderId}/mark-paid":
+    post:
+      summary: Record an order as paid
+      description: |-
+        Request: inferred from the web app's code. Response: inferred from the web app's code.
+
+        Marks a payment taken outside OSM.
+      tags: [ Finances ]
+      x-source:
+        request: inferred
+        response: inferred
+      parameters:
+        - name: sectionId
+          in: path
+          required: true
+          description: Section ID.
+          schema:
+            type: string
+        - name: orderId
+          in: path
+          required: true
+          description: Shop order ID.
+          schema:
+            type: string
+      responses:
+        "200":
+          description: "Done; the reply body is not read."
+          content:
+            "application/json":
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: boolean
+                  error:
+                    type: object
+                    nullable: true
+                    description: "`null` on success."
+                  data: { }
+                  meta:
+                    type: object
+                    nullable: true
+        default:
+          $ref: "#/components/responses/V3Error"
+      operationId: post_v3_finances_shop_By_sectionId_orders_By_orderId_mark_paid
+  "/v3/finances/shop/{sectionId}/orders/{orderId}/payment-not-required":
+    post:
+      summary: Waive payment for an order
+      description: |-
+        Request: inferred from the web app's code. Response: inferred from the web app's code.
+
+        For an order with a manual payment that can still be voided.
+      tags: [ Finances ]
+      x-source:
+        request: inferred
+        response: inferred
+      parameters:
+        - name: sectionId
+          in: path
+          required: true
+          description: Section ID.
+          schema:
+            type: string
+        - name: orderId
+          in: path
+          required: true
+          description: Shop order ID.
+          schema:
+            type: string
+      responses:
+        "200":
+          description: The updated order.
+          content:
+            "application/json":
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: boolean
+                  error:
+                    type: object
+                    nullable: true
+                    description: "`null` on success."
+                  data:
+                    $ref: "#/components/schemas/FinanceShopOrderData"
+                  meta:
+                    type: object
+                    nullable: true
+        default:
+          $ref: "#/components/responses/V3Error"
+      operationId: post_v3_finances_shop_By_sectionId_orders_By_orderId_payment_not_required
+  "/v3/finances/shop/{sectionId}/orders/{orderId}/refund":
+    post:
+      summary: Refund an order
+      description: |-
+        Request: inferred from the web app's code. Response: inferred from the web app's code.
+
+        Refunds a cancelled order that was paid.
+      tags: [ Finances ]
+      x-source:
+        request: inferred
+        response: inferred
+      parameters:
+        - name: sectionId
+          in: path
+          required: true
+          description: Section ID.
+          schema:
+            type: string
+        - name: orderId
+          in: path
+          required: true
+          description: Shop order ID.
+          schema:
+            type: string
+      responses:
+        "200":
+          description: The updated order.
+          content:
+            "application/json":
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: boolean
+                  error:
+                    type: object
+                    nullable: true
+                    description: "`null` on success."
+                  data:
+                    $ref: "#/components/schemas/FinanceShopOrderData"
+                  meta:
+                    type: object
+                    nullable: true
+        default:
+          $ref: "#/components/responses/V3Error"
+      operationId: post_v3_finances_shop_By_sectionId_orders_By_orderId_refund
+  "/v3/finances/shop/{sectionId}/orders/{orderId}/unfulfil":
+    post:
+      summary: Mark an order not fulfilled
+      description: "Request: inferred from the web app's code. Response: inferred from the web app's code."
+      tags: [ Finances ]
+      x-source:
+        request: inferred
+        response: inferred
+      parameters:
+        - name: sectionId
+          in: path
+          required: true
+          description: Section ID.
+          schema:
+            type: string
+        - name: orderId
+          in: path
+          required: true
+          description: Shop order ID.
+          schema:
+            type: string
+      responses:
+        "200":
+          description: The updated order.
+          content:
+            "application/json":
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: boolean
+                  error:
+                    type: object
+                    nullable: true
+                    description: "`null` on success."
+                  data:
+                    $ref: "#/components/schemas/FinanceShopOrderData"
+                  meta:
+                    type: object
+                    nullable: true
+        default:
+          $ref: "#/components/responses/V3Error"
+      operationId: post_v3_finances_shop_By_sectionId_orders_By_orderId_unfulfil
+  "/v3/finances/shop/{sectionId}/picking-list":
+    get:
+      summary: Items to pick for open orders
+      description: "Request: inferred from the web app's code. Response: inferred from the web app's code."
+      tags: [ Finances ]
+      x-source:
+        request: inferred
+        response: inferred
+      parameters:
+        - name: sectionId
+          in: path
+          required: true
+          description: Section ID.
+          schema:
+            type: string
+        - name: format
+          in: query
+          required: false
+          description: Download as a CSV document instead of JSON.
+          schema:
+            type: string
+            enum: [ csv ]
+      responses:
+        "200":
+          description: One row per item, variant and delivery method.
+          content:
+            "application/json":
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: boolean
+                  error:
+                    type: object
+                    nullable: true
+                    description: "`null` on success."
+                  data:
+                    type: object
+                    properties:
+                      rows:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            section_id: { }
+                            section_name:
+                              type: string
+                            item_id: { }
+                            item_name:
+                              type: string
+                            variant_label:
+                              type: string
+                            delivery_method:
+                              type: string
+                              description: "`collect` or `ship`."
+                            quantity:
+                              type: integer
+                            orders:
+                              type: array
+                              items:
+                                type: object
+                                additionalProperties: true
+                          additionalProperties: true
+                    additionalProperties: true
+                  meta:
+                    type: object
+                    nullable: true
+        default:
+          $ref: "#/components/responses/V3Error"
+      operationId: get_v3_finances_shop_By_sectionId_picking_list
+  "/v3/finances/shop/{sectionId}/settings":
+    post:
+      summary: Save the shop settings
+      description: |-
+        Request: inferred from the web app's code. Response: inferred from the web app's code.
+
+        Also used to set the shop up for the first time (with `enabled` `true` and `auto_cancel_unpaid_days` `7`).
+      tags: [ Finances ]
+      x-source:
+        request: inferred
+        response: inferred
+      parameters:
+        - name: sectionId
+          in: path
+          required: true
+          description: Section ID.
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          "application/x-www-form-urlencoded":
+            schema:
+              type: object
+              properties:
+                account_id:
+                  type: string
+                  description: Payment account that receives the shop's payments.
+                enabled:
+                  type: string
+                  enum: [ "true", "false" ]
+                notify_new_orders:
+                  type: string
+                  enum: [ "true", "false" ]
+                auto_cancel_unpaid_days:
+                  type: string
+                  description: Empty to never cancel unpaid orders.
+              required: [ account_id ]
+            example:
+              account_id: "7600001"
+              enabled: "true"
+              notify_new_orders: "false"
+              auto_cancel_unpaid_days: "7"
+      responses:
+        "200":
+          description: "Done; the reply body is not read."
+          content:
+            "application/json":
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: boolean
+                  error:
+                    type: object
+                    nullable: true
+                    description: "`null` on success."
+                  data: { }
+                  meta:
+                    type: object
+                    nullable: true
+        default:
+          $ref: "#/components/responses/V3Error"
+      operationId: post_v3_finances_shop_By_sectionId_settings
   "/ext/settings/?action=deleteSection":
     post:
       summary: Delete a section
@@ -65649,6 +69017,220 @@ paths:
         default:
           $ref: "#/components/responses/V3Error"
       operationId: post_v3_settings_accountpreferences_personaldetails
+  "/v3/settings/ai_assistants/{sectionId}":
+    get:
+      summary: Get a section's AI assistant settings
+      description: "Request: inferred from the web app's code. Response: inferred from the web app's code."
+      tags: [ Settings ]
+      x-source:
+        request: inferred
+        response: inferred
+      parameters:
+        - name: sectionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: "Settings in `data`; `meta.can_edit` says whether the caller may change them."
+          content:
+            "application/json":
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: boolean
+                  error:
+                    type: object
+                    nullable: true
+                    description: "`null` on success."
+                  data:
+                    $ref: "#/components/schemas/SettingsAiAssistantsData"
+                  meta:
+                    type: object
+                    nullable: true
+              examples:
+                default:
+                  value:
+                    status: true
+                    error: null
+                    data:
+                      enabled: true
+                      external_mcp: false
+                      has_ai_upgrade: true
+                      event_columns: false
+                      flexi_records:
+                        - extra_id: 5100001
+                          name: Camp skills
+                          allowed: false
+                      contact_fields:
+                        - key: contact_primary_address
+                          kind: contact
+                          group: primary_contact
+                          part: address
+                          label: Address
+                          allowed: false
+                    meta: null
+        default:
+          $ref: "#/components/responses/V3Error"
+      operationId: get_v3_settings_ai_assistants_By_sectionId
+    post:
+      summary: Change a section's AI assistant settings
+      description: |-
+        Request: inferred from the web app's code. Response: inferred from the web app's code.
+
+        The web app sends one setting per call.
+      tags: [ Settings ]
+      x-source:
+        request: inferred
+        response: inferred
+      parameters:
+        - name: sectionId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          "application/x-www-form-urlencoded":
+            schema:
+              type: object
+              properties:
+                enabled:
+                  type: string
+                  enum: [ "true", "false" ]
+                external_mcp:
+                  type: string
+                  enum: [ "true", "false" ]
+                event_columns:
+                  type: string
+                  enum: [ "true", "false" ]
+            example:
+              enabled: "true"
+      responses:
+        "200":
+          description: The settings after the change, as for the GET.
+          content:
+            "application/json":
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: boolean
+                  error:
+                    type: object
+                    nullable: true
+                    description: "`null` on success."
+                  data:
+                    $ref: "#/components/schemas/SettingsAiAssistantsData"
+                  meta:
+                    type: object
+                    nullable: true
+        default:
+          $ref: "#/components/responses/V3Error"
+      operationId: post_v3_settings_ai_assistants_By_sectionId
+  "/v3/settings/ai_assistants/{sectionId}/contact_fields":
+    post:
+      summary: Choose the contact fields the AI assistant can read
+      description: "Request: inferred from the web app's code. Response: inferred from the web app's code."
+      tags: [ Settings ]
+      x-source:
+        request: inferred
+        response: inferred
+      parameters:
+        - name: sectionId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          "application/x-www-form-urlencoded":
+            schema:
+              type: object
+              properties:
+                fields:
+                  type: string
+                  description: "JSON array of the allowed `contact_fields` keys."
+              required: [ fields ]
+            example:
+              fields: "[\"contact_primary_address\"]"
+      responses:
+        "200":
+          description: The settings after the change.
+          content:
+            "application/json":
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: boolean
+                  error:
+                    type: object
+                    nullable: true
+                    description: "`null` on success."
+                  data:
+                    $ref: "#/components/schemas/SettingsAiAssistantsData"
+                  meta:
+                    type: object
+                    nullable: true
+        default:
+          $ref: "#/components/responses/V3Error"
+      operationId: post_v3_settings_ai_assistants_By_sectionId_contact_fields
+  "/v3/settings/ai_assistants/{sectionId}/flexi_records":
+    post:
+      summary: Choose the flexi-records the AI assistant can read
+      description: |-
+        Request: inferred from the web app's code. Response: inferred from the web app's code.
+
+        At most 50 records.
+      tags: [ Settings ]
+      x-source:
+        request: inferred
+        response: inferred
+      parameters:
+        - name: sectionId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          "application/x-www-form-urlencoded":
+            schema:
+              type: object
+              properties:
+                records:
+                  type: string
+                  description: "JSON array of `{ extra_id, name }` for the allowed flexi-records."
+              required: [ records ]
+            example:
+              records: "[{\"extra_id\":5100001,\"name\":\"Camp skills\"}]"
+      responses:
+        "200":
+          description: The settings after the change.
+          content:
+            "application/json":
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: boolean
+                  error:
+                    type: object
+                    nullable: true
+                    description: "`null` on success."
+                  data:
+                    $ref: "#/components/schemas/SettingsAiAssistantsData"
+                  meta:
+                    type: object
+                    nullable: true
+        default:
+          $ref: "#/components/responses/V3Error"
+      operationId: post_v3_settings_ai_assistants_By_sectionId_flexi_records
   "/v3/settings/beta":
     post:
       summary: Toggle a beta feature
@@ -66012,6 +69594,143 @@ paths:
         default:
           $ref: "#/components/responses/V3Error"
       operationId: post_v3_settings_chatrooms_By_sectionId
+  "/v3/settings/emails/undelivered/{sectionId}":
+    get:
+      summary: List emails sent to the section that could not be delivered
+      description: "Request: inferred from the web app's code. Response: inferred from the web app's code."
+      tags: [ Settings ]
+      x-source:
+        request: inferred
+        response: inferred
+      parameters:
+        - name: sectionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: "The latest emails in `data.emails` with the overall `total`."
+          content:
+            "application/json":
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: boolean
+                  error:
+                    type: object
+                    nullable: true
+                    description: "`null` on success."
+                  data:
+                    $ref: "#/components/schemas/SettingsUndeliveredEmailList"
+                  meta:
+                    type: object
+                    nullable: true
+              examples:
+                default:
+                  value:
+                    status: true
+                    error: null
+                    data:
+                      emails:
+                        - id: 9100001
+                          subject: Camp details
+                          from_name: Alex Example
+                          from_email: "alex@example.com"
+                          received_at: "2026-11-20 18:30:00"
+                          reason: not_live
+                          has_content: true
+                      total: 1
+                      upgrade_expired_on: null
+                    meta: null
+        default:
+          $ref: "#/components/responses/V3Error"
+      operationId: get_v3_settings_emails_undelivered_By_sectionId
+  "/v3/settings/emails/undelivered/{sectionId}/dismiss":
+    post:
+      summary: Clear the list of undelivered emails
+      description: "Request: inferred from the web app's code. Response: not read by the web app's code."
+      tags: [ Settings ]
+      x-source:
+        request: inferred
+        response: unknown
+      parameters:
+        - name: sectionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Success. The web app ignores the body.
+          content:
+            "application/json":
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: boolean
+                  error:
+                    type: object
+                    nullable: true
+                    description: "`null` on success."
+                  data: { }
+                  meta:
+                    type: object
+                    nullable: true
+        default:
+          $ref: "#/components/responses/V3Error"
+      operationId: post_v3_settings_emails_undelivered_By_sectionId_dismiss
+  "/v3/settings/emails/undelivered/{sectionId}/{emailId}/content":
+    get:
+      summary: Get the body of an undelivered email
+      description: "Request: inferred from the web app's code. Response: inferred from the web app's code."
+      tags: [ Settings ]
+      x-source:
+        request: inferred
+        response: inferred
+      parameters:
+        - name: sectionId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: emailId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: "`data.html` is null when the email is no longer kept."
+          content:
+            "application/json":
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: boolean
+                  error:
+                    type: object
+                    nullable: true
+                    description: "`null` on success."
+                  data:
+                    $ref: "#/components/schemas/SettingsUndeliveredEmailContent"
+                  meta:
+                    type: object
+                    nullable: true
+              examples:
+                default:
+                  value:
+                    status: true
+                    error: null
+                    data:
+                      html: "<p>Hello</p>"
+                    meta: null
+        default:
+          $ref: "#/components/responses/V3Error"
+      operationId: get_v3_settings_emails_undelivered_By_sectionId_By_emailId_content
   "/v3/settings/emails/{emailId}":
     get:
       summary: Get a sent email to forward
@@ -66917,6 +70636,79 @@ components:
       type: object
       description: Details of the section being viewed.
       additionalProperties: true
+    AiInsightsConversation:
+      type: object
+      properties:
+        id: { }
+        title:
+          type: string
+          nullable: true
+        has_questions:
+          type: boolean
+      additionalProperties: true
+    AiInsightsConversationChange:
+      type: object
+      properties:
+        conversations:
+          type: array
+          items:
+            $ref: "#/components/schemas/AiInsightsConversation"
+          description: The section's conversations after the change.
+        conversation:
+          $ref: "#/components/schemas/AiInsightsConversation"
+      additionalProperties: true
+    AiInsightsConversationList:
+      type: object
+      properties:
+        conversations:
+          type: array
+          items:
+            $ref: "#/components/schemas/AiInsightsConversation"
+        max:
+          type: integer
+          description: Most conversations a section can keep.
+        usage:
+          type: object
+          properties:
+            percent_used:
+              type: number
+            window_days:
+              type: integer
+            available_from:
+              type: string
+              nullable: true
+              description: "Set when the allowance is used up; the date it frees up again."
+            can_buy:
+              type: boolean
+          additionalProperties: true
+        killed:
+          type: boolean
+          description: True when the assistant is switched off.
+        suggestions:
+          type: array
+          items:
+            type: object
+            properties:
+              key:
+                type: string
+              title:
+                type: string
+              question:
+                type: string
+              prefill:
+                type: string
+            additionalProperties: true
+      additionalProperties: true
+    AiInsightsPeople:
+      type: object
+      properties:
+        people:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+          description: People that can be mentioned in a question.
+      additionalProperties: true
     AiTrusteeSummaryResponse:
       type: object
       properties:
@@ -67206,6 +70998,149 @@ components:
           description: Section types the badge is enabled for.
           items:
             type: string
+      additionalProperties: true
+    BadgeForecastResponse:
+      type: object
+      description: Badge forecast for a section. Only the fields the web app reads are listed.
+      properties:
+        term:
+          type: object
+          nullable: true
+          description: "Term the forecast covers; null when the section has no current term."
+          additionalProperties: true
+        ended_term:
+          type: object
+          nullable: true
+          properties:
+            name:
+              type: string
+          additionalProperties: true
+        today:
+          type: string
+        badges:
+          type: array
+          description: Badges with members expected to complete them.
+          items:
+            type: object
+            properties:
+              badge_id:
+                type: integer
+              level:
+                type: integer
+                nullable: true
+              will_complete:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    member_id:
+                      type: integer
+                    via:
+                      type: array
+                      items: { }
+                  additionalProperties: true
+              will_complete_if:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    member_id:
+                      type: integer
+                    via:
+                      type: array
+                      items: { }
+                    conditions:
+                      type: array
+                      items: { }
+                  additionalProperties: true
+            additionalProperties: true
+        members:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        badge_details:
+          type: object
+          additionalProperties: true
+        stock:
+          type: array
+          items:
+            type: object
+            properties:
+              buy_including_if:
+                type: integer
+            additionalProperties: true
+        to_record:
+          type: array
+          description: Past meetings whose attendance would tick requirements.
+          items:
+            type: object
+            properties:
+              meeting_id:
+                type: integer
+              date:
+                type: string
+              title:
+                type: string
+              children:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    member_id:
+                      type: integer
+                    requirements:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          label:
+                            type: string
+                          badge:
+                            type: string
+                        additionalProperties: true
+                  additionalProperties: true
+            additionalProperties: true
+        count_based_planned:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        blocking_requirements:
+          type: array
+          items:
+            type: object
+            properties:
+              badge_id:
+                type: integer
+              badge:
+                type: string
+              level:
+                type: integer
+                nullable: true
+            additionalProperties: true
+        activity_ideas:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        one_more_requirement:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        summary:
+          type: object
+          properties:
+            meetings_to_record:
+              type: integer
+          additionalProperties: true
+        checked:
+          type: object
+          properties:
+            stock:
+              type: boolean
+          additionalProperties: true
       additionalProperties: true
     BadgeHomeworkListResponse:
       type: array
@@ -68578,6 +72513,49 @@ components:
       type: array
       items:
         $ref: "#/components/schemas/Comment"
+    ComplianceFormList:
+      type: object
+      properties:
+        forms:
+          type: array
+          items:
+            type: object
+            properties:
+              form_id:
+                type: integer
+              name:
+                type: string
+              family:
+                type: string
+                description: "Compliance record type; the web app knows `compliance_premises_audit`, `compliance_checks`, `compliance_peep`, `compliance_tree_inspection`, `compliance_fire_checksheet`, `compliance_fire_action_plan` and `compliance_risk_register`."
+              archived:
+                type: boolean
+              count:
+                type: integer
+                description: Number of records filled in on this form.
+              open_actions:
+                type: integer
+              overdue:
+                type: integer
+              last_updated:
+                type: string
+                nullable: true
+                description: Date of the latest record.
+              attribution:
+                type: object
+                nullable: true
+                description: Source of the form's template.
+                properties:
+                  title:
+                    type: string
+                  url:
+                    type: string
+                  edition:
+                    type: string
+                    description: Empty when the template is undated.
+                additionalProperties: true
+            additionalProperties: true
+      additionalProperties: true
     CustomDataAvailableColumns:
       type: object
       properties:
@@ -71336,6 +75314,209 @@ components:
                 type: string
             additionalProperties: true
       additionalProperties: true
+    FinanceShopItem:
+      type: object
+      description: A shop item or ticket.
+      properties:
+        item_id: { }
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        type:
+          type: string
+          enum: [ item, ticket ]
+        currency:
+          type: string
+        price:
+          type: string
+        visible:
+          type: boolean
+        archived:
+          type: boolean
+        owned:
+          type: boolean
+          description: False for an item shared in from another section.
+        owner_section_name:
+          type: string
+          nullable: true
+        purchase_deadline:
+          type: string
+          nullable: true
+          description: Tickets only.
+        delivery_collect:
+          type: boolean
+        delivery_ship:
+          type: boolean
+        shipping_fee:
+          type: string
+        photos:
+          type: array
+          items:
+            type: object
+            properties:
+              url:
+                type: string
+              thumbnail_url:
+                type: string
+                nullable: true
+            additionalProperties: true
+        questions:
+          type: array
+          items:
+            type: object
+            properties:
+              question_id: { }
+              prompt:
+                type: string
+              required:
+                type: boolean
+            additionalProperties: true
+        variants:
+          type: array
+          items:
+            type: object
+            properties:
+              variant_id: { }
+              label:
+                type: string
+                description: Empty for the single variant of an item without options.
+              options:
+                type: object
+                nullable: true
+                additionalProperties:
+                  type: string
+              price:
+                type: string
+              stock:
+                type: integer
+                nullable: true
+                description: "`null` when unlimited."
+              reserved:
+                type: integer
+            additionalProperties: true
+        archived_variants:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+      additionalProperties: true
+    FinanceShopItems:
+      type: object
+      description: "`data` of the shop overview."
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/FinanceShopItem"
+        settings:
+          type: object
+          nullable: true
+          description: "`null` until the section has set up its shop."
+          properties:
+            account_id: { }
+            enabled:
+              type: boolean
+            notify_new_orders:
+              type: boolean
+            auto_cancel_unpaid_days:
+              type: integer
+              nullable: true
+            account_available:
+              type: boolean
+          additionalProperties: true
+      additionalProperties: true
+    FinanceShopOrder:
+      type: object
+      description: A shop order.
+      properties:
+        order_id: { }
+        order_number: { }
+        created_at:
+          type: string
+        status:
+          type: string
+          description: "`open`, `fulfilled` or `cancelled`."
+        payment_status:
+          type: string
+          description: "Includes `awaiting_payment`, `pending_approval`, `processing`, `paid`, `free`, `disputed`, `refunded`, `partially_refunded` and `voided`."
+        delivery_method:
+          type: string
+          description: "`collect` or `ship`."
+        tickets_only: { }
+        currency:
+          type: string
+        shipping_fee:
+          type: string
+        total:
+          type: string
+        member:
+          type: object
+          properties:
+            member_id: { }
+            firstname:
+              type: string
+            lastname:
+              type: string
+            photo_guid:
+              type: string
+              nullable: true
+          additionalProperties: true
+        shipping:
+          type: object
+          nullable: true
+          properties:
+            name:
+              type: string
+            address1:
+              type: string
+            address2:
+              type: string
+            address3:
+              type: string
+            address4:
+              type: string
+            postcode:
+              type: string
+          additionalProperties: true
+        lines:
+          type: array
+          items:
+            type: object
+            properties:
+              line_id: { }
+              item_name:
+                type: string
+              variant_label:
+                type: string
+              quantity:
+                type: integer
+              unit_price:
+                type: string
+              owned:
+                type: boolean
+              section_name:
+                type: string
+              answers:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    question_id: { }
+                    question:
+                      type: string
+                    answer:
+                      type: string
+                  additionalProperties: true
+            additionalProperties: true
+      additionalProperties: true
+    FinanceShopOrderData:
+      type: object
+      properties:
+        order:
+          $ref: "#/components/schemas/FinanceShopOrder"
+      additionalProperties: true
     FinanceShopPhotoManifest:
       type: object
       properties:
@@ -71563,6 +75744,83 @@ components:
                 type: string
             additionalProperties: true
       additionalProperties: true
+    FormDuplicateResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: ID of the new completion.
+      additionalProperties: true
+    FormItemResponse:
+      type: object
+      properties:
+        item:
+          type: object
+          properties:
+            item_key:
+              type: string
+            sort_order:
+              type: integer
+            updated_at:
+              type: string
+            updated_by_name:
+              type: string
+              nullable: true
+            data:
+              type: object
+              additionalProperties: true
+              description: Column values by column key.
+            status:
+              type: string
+              nullable: true
+            due_on:
+              type: string
+              nullable: true
+          additionalProperties: true
+        field:
+          type: object
+          properties:
+            config:
+              type: object
+              properties:
+                columns:
+                  type: array
+                  items:
+                    type: object
+                    additionalProperties: true
+              additionalProperties: true
+          additionalProperties: true
+        completion:
+          type: object
+          properties:
+            form_name:
+              type: string
+            title:
+              type: string
+            section_id:
+              type: integer
+            group_and_section_name:
+              type: string
+          additionalProperties: true
+        access:
+          type: object
+          properties:
+            can_edit_all:
+              type: boolean
+            can_edit_action_block:
+              type: boolean
+          additionalProperties: true
+        prompt:
+          type: string
+          nullable: true
+        options:
+          type: object
+          additionalProperties: true
+        user_names:
+          type: object
+          additionalProperties: true
+      additionalProperties: true
+      description: "The save reply carries only `item`."
     FormResponse:
       type: object
       additionalProperties: true
@@ -71667,7 +75925,14 @@ components:
       type: object
       properties:
         lock_id:
+          description: "The lock's ID, or `false` when it could not be taken."
+        held_by:
           type: string
+          nullable: true
+          description: Who holds the lock when it could not be taken.
+        lease_minutes:
+          type: integer
+          nullable: true
       additionalProperties: true
     GenericMemberIdsResponse:
       type: array
@@ -72830,6 +77095,13 @@ components:
               type: array
               items:
                 type: string
+            order:
+              type: object
+              description: Menu group to the ordered list of item references the user arranged.
+              additionalProperties:
+                type: array
+                items:
+                  type: string
           additionalProperties: true
       additionalProperties: true
     MyMemberAccessResponse:
@@ -74931,6 +79203,48 @@ components:
           description: Updated user preferences.
           additionalProperties: true
       additionalProperties: true
+    SettingsAiAssistantsData:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        external_mcp:
+          type: boolean
+        has_ai_upgrade:
+          type: boolean
+        event_columns:
+          type: boolean
+        labels: { }
+        flexi_records:
+          type: array
+          items:
+            type: object
+            properties:
+              extra_id: { }
+              name:
+                type: string
+              allowed:
+                type: boolean
+            additionalProperties: true
+        contact_fields:
+          type: array
+          items:
+            type: object
+            properties:
+              key:
+                type: string
+              kind:
+                type: string
+              group:
+                type: string
+              part:
+                type: string
+              label:
+                type: string
+              allowed:
+                type: boolean
+            additionalProperties: true
+      additionalProperties: true
     SettingsChatRoom:
       type: object
       properties:
@@ -75145,6 +79459,44 @@ components:
           items:
             type: object
             additionalProperties: true
+      additionalProperties: true
+    SettingsUndeliveredEmailContent:
+      type: object
+      properties:
+        html:
+          type: string
+          nullable: true
+          description: "Email body; null when it is no longer kept."
+      additionalProperties: true
+    SettingsUndeliveredEmailList:
+      type: object
+      properties:
+        emails:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { }
+              subject:
+                type: string
+              from_name:
+                type: string
+              from_email:
+                type: string
+              received_at:
+                type: string
+                nullable: true
+              reason:
+                type: string
+                description: "For example `sender_not_user`, `subscription_expired`, `not_live`, `attachments`, `no_recipients`, `send_failed`."
+              has_content:
+                type: boolean
+            additionalProperties: true
+        total:
+          type: integer
+        upgrade_expired_on:
+          type: string
+          nullable: true
       additionalProperties: true
     SettingsUpgradeHistory:
       type: object

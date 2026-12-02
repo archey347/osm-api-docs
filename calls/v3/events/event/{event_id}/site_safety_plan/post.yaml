@@ -1,0 +1,36 @@
+kind: v3-route
+method: POST
+path: "/v3/events/event/{event_id}/site_safety_plan"
+summary: Save one site safety plan answer
+description: "The web app saves one field per request, when it loses focus."
+tags: [ Events ]
+source:
+  request: inferred
+  response: inferred
+path_params:
+  event_id:
+    type: string
+body:
+  params:
+    varname:
+      type: string
+      required: true
+      description: Field name from the section config's `events_private_notes` list.
+    value:
+      type: string
+      required: true
+      description: "Trimmed text, at most 255 characters (10000 for multi-line fields)."
+  example:
+    varname: site_contact
+    value: Alex Example
+response:
+  schema:
+    type: object
+    additionalProperties:
+      type: string
+  examples:
+    default:
+      value:
+        site_contact: Alex Example
+  description: "`data` holds all saved answers, keyed by `varname`."
+sources: [ ext.events.c200ddc77804e47c5a86.js ]

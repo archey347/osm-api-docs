@@ -1,8 +1,8 @@
 kind: v3-route
 method: POST
 path: "/v3/menu-preferences/{sectionId}"
-summary: Set hidden menu items
-description: Replaces the whole hidden list.
+summary: Set hidden menu items or a group order
+description: Replaces the whole hidden list; `order_group` and `order` also replace one group's order.
 tags: [ Generic ]
 source:
   request: inferred
@@ -17,6 +17,14 @@ body:
       items:
         type: string
       required: true
+    order_group:
+      type: string
+      description: Menu group whose order is being set.
+    order:
+      type: array
+      items:
+        type: string
+      description: "Item references in the chosen order; an empty list clears the group's order."
   example:
     hidden: [ ext.members.contact ]
 response:
@@ -29,4 +37,4 @@ response:
         data:
           hidden: [ ext.members.contact ]
   description: The saved list.
-sources: [ ext.generic.d987496afe1a0330ff1a.js ]
+sources: [ ext.generic.c19850d62aee7f3af41f.js ]

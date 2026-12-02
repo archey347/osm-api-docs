@@ -1,0 +1,34 @@
+kind: v3-route
+method: GET
+path: "/v3/settings/ai_assistants/{sectionId}"
+summary: Get a section's AI assistant settings
+tags: [ Settings ]
+source:
+  request: inferred
+  response: inferred
+path_params:
+  sectionId:
+    type: string
+response:
+  schema:
+    $ref: SettingsAiAssistantsData
+  examples:
+    default:
+      value:
+        enabled: true
+        external_mcp: false
+        has_ai_upgrade: true
+        event_columns: false
+        flexi_records:
+          - extra_id: 5100001
+            name: Camp skills
+            allowed: false
+        contact_fields:
+          - key: contact_primary_address
+            kind: contact
+            group: primary_contact
+            part: address
+            label: Address
+            allowed: false
+  description: "Settings in `data`; `meta.can_edit` says whether the caller may change them."
+sources: [ 3567.51dfed0b56302a4475bc.js ]

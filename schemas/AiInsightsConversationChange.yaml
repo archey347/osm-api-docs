@@ -1,0 +1,10 @@
+type: object
+properties:
+  conversations:
+    type: array
+    items:
+      $ref: AiInsightsConversation
+    description: The section's conversations after the change.
+  conversation:
+    $ref: AiInsightsConversation
+additionalProperties: true

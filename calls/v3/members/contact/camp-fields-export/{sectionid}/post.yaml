@@ -1,0 +1,41 @@
+kind: v3-route
+method: POST
+path: "/v3/members/contact/camp-fields-export/{sectionid}"
+summary: Prepare a camp fields PDF export
+description: Stores the chosen members and fields and returns a token for `exportMemberCampFields`.
+tags: [ Members ]
+source:
+  request: inferred
+  response: inferred
+path_params:
+  sectionid:
+    type: string
+    description: Section ID.
+body:
+  params:
+    members:
+      type: string
+      required: true
+      description: Comma-separated member IDs.
+    fields:
+      type: string
+      required: true
+      description: "Comma-separated field keys, as `groupId:columnId` or `other:<name>`."
+  example:
+    members: "3100001,3100002"
+    fields: "other:date_of_birth,7:41"
+response:
+  schema:
+    type: object
+    properties:
+      selection:
+        type: string
+        description: Token to pass as `selection` to `exportMemberCampFields`.
+    additionalProperties: true
+  examples:
+    selection:
+      summary: Export token
+      value:
+        selection: example-token-1001
+  description: Export token.
+sources: [ ext.members.abffbca51f695c9bcc90.js ]

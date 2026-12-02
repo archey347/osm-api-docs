@@ -20,10 +20,10 @@ body:
       description: "Display order of each group; negative hides it."
     "grid_view[{groupIdentifier}:{columnId}]":
       type: string
-      description: "Always sent as `0`."
+      description: "Always sent as `0`; no longer sent by the web app as of 2026-12-01."
     "camp_export[{groupIdentifier}:{columnId}]":
       type: string
-      description: "Always sent as `0`."
+      description: "Always sent as `0`; no longer sent by the web app as of 2026-12-01."
     associated_type:
       type: string
       enum: [ member ]
@@ -31,8 +31,6 @@ body:
     sectionid: "45001"
     associated_type: member
     "settings[floating]": 1
-    "grid_view[floating:gender]": "0"
-    "camp_export[floating:gender]": "0"
 response:
   schema:
     $ref: CustomDataStructureSettings
@@ -41,4 +39,4 @@ response:
     structureWrite:
       summary: "`createColumn`, `updateColumnLabel`, `deleteColumn`, `addOtherColumns`, `deleteInvisibleValue`, `saveStructureSettings`"
       value: [ ]
-sources: [ "8913.6d746d696f1aeb9d4b5a.js" ]
+sources: [ "3567.51dfed0b56302a4475bc.js" ]

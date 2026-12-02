@@ -5,7 +5,9 @@ action: exportMemberCampFields
 summary: Export member camp fields
 description: |-
   Returns a PDF of the chosen fields for the chosen members, opened in a
-  new window rather than fetched as JSON.
+  new window rather than fetched as JSON. The web app first POSTs the members
+  and fields to `/v3/members/contact/camp-fields-export/{sectionid}` and passes
+  the returned `selection` token here.
 tags: [ Members ]
 source:
   request: inferred
@@ -14,15 +16,16 @@ query:
   section_id:
     type: string
     required: true
+  selection:
+    type: string
+    description: Token returned by the camp-fields-export route.
   members:
     type: string
-    required: true
-    description: Comma-separated member IDs.
+    description: "Comma-separated member IDs. Older web app versions sent this instead of `selection`."
   fields:
     type: string
-    required: true
-    description: "Comma-separated field keys, as `groupId:columnId` or `other:<name>` (`date_of_birth`, `patrol`, `joined`, `started`)."
+    description: "Older web app versions sent this instead of `selection`. Comma-separated field keys, as `groupId:columnId` or `other:<name>` (`date_of_birth`, `patrol`, `joined`, `started`)."
 response:
   document: true
   description: PDF document.
-sources: [ ext.members.ca95317ad56b2f22a5e5.js ]
+sources: [ ext.members.abffbca51f695c9bcc90.js ]

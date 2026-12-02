@@ -1,0 +1,142 @@
+type: object
+description: Badge forecast for a section. Only the fields the web app reads are listed.
+properties:
+  term:
+    type: object
+    nullable: true
+    description: Term the forecast covers; null when the section has no current term.
+    additionalProperties: true
+  ended_term:
+    type: object
+    nullable: true
+    properties:
+      name:
+        type: string
+    additionalProperties: true
+  today:
+    type: string
+  badges:
+    type: array
+    description: Badges with members expected to complete them.
+    items:
+      type: object
+      properties:
+        badge_id:
+          type: integer
+        level:
+          type: integer
+          nullable: true
+        will_complete:
+          type: array
+          items:
+            type: object
+            properties:
+              member_id:
+                type: integer
+              via:
+                type: array
+                items: { }
+            additionalProperties: true
+        will_complete_if:
+          type: array
+          items:
+            type: object
+            properties:
+              member_id:
+                type: integer
+              via:
+                type: array
+                items: { }
+              conditions:
+                type: array
+                items: { }
+            additionalProperties: true
+      additionalProperties: true
+  members:
+    type: array
+    items:
+      type: object
+      additionalProperties: true
+  badge_details:
+    type: object
+    additionalProperties: true
+  stock:
+    type: array
+    items:
+      type: object
+      properties:
+        buy_including_if:
+          type: integer
+      additionalProperties: true
+  to_record:
+    type: array
+    description: Past meetings whose attendance would tick requirements.
+    items:
+      type: object
+      properties:
+        meeting_id:
+          type: integer
+        date:
+          type: string
+        title:
+          type: string
+        children:
+          type: array
+          items:
+            type: object
+            properties:
+              member_id:
+                type: integer
+              requirements:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    label:
+                      type: string
+                    badge:
+                      type: string
+                  additionalProperties: true
+            additionalProperties: true
+      additionalProperties: true
+  count_based_planned:
+    type: array
+    items:
+      type: object
+      additionalProperties: true
+  blocking_requirements:
+    type: array
+    items:
+      type: object
+      properties:
+        badge_id:
+          type: integer
+        badge:
+          type: string
+        level:
+          type: integer
+          nullable: true
+      additionalProperties: true
+  activity_ideas:
+    type: array
+    items:
+      type: object
+      additionalProperties: true
+  one_more_requirement:
+    type: array
+    items:
+      type: object
+      additionalProperties: true
+  summary:
+    type: object
+    properties:
+      meetings_to_record:
+        type: integer
+    additionalProperties: true
+  checked:
+    type: object
+    properties:
+      stock:
+        type: boolean
+    additionalProperties: true
+additionalProperties: true

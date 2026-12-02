@@ -1,0 +1,36 @@
+kind: v3-route
+method: GET
+path: "/v3/ai/insights/{sectionId}/conversations"
+summary: List AI insights conversations
+description: "Also carries the allowance usage, the kill switch and the starter suggestions."
+tags: [ AI ]
+source:
+  request: inferred
+  response: inferred
+path_params:
+  sectionId:
+    type: string
+response:
+  schema:
+    $ref: AiInsightsConversationList
+  examples:
+    default:
+      value:
+        conversations:
+          - id: 8100001
+            title: Camp numbers
+            has_questions: true
+        max: 100
+        usage:
+          percent_used: 12
+          window_days: 30
+          available_from: null
+          can_buy: true
+        killed: false
+        suggestions:
+          - key: attendance_trend
+            title: Attendance trend
+            question: How has attendance changed this term?
+            prefill: How has attendance changed this term?
+  description: The section's conversations and usage.
+sources: [ area.ai.ef7f579f4d48d6c68e7a.js ]

@@ -1,0 +1,41 @@
+type: object
+properties:
+  enabled:
+    type: boolean
+  external_mcp:
+    type: boolean
+  has_ai_upgrade:
+    type: boolean
+  event_columns:
+    type: boolean
+  labels: { }
+  flexi_records:
+    type: array
+    items:
+      type: object
+      properties:
+        extra_id: { }
+        name:
+          type: string
+        allowed:
+          type: boolean
+      additionalProperties: true
+  contact_fields:
+    type: array
+    items:
+      type: object
+      properties:
+        key:
+          type: string
+        kind:
+          type: string
+        group:
+          type: string
+        part:
+          type: string
+        label:
+          type: string
+        allowed:
+          type: boolean
+      additionalProperties: true
+additionalProperties: true

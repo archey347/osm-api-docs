@@ -1,0 +1,84 @@
+kind: v3-route
+method: POST
+path: "/v3/finances/shop/{sectionId}/items"
+summary: Create a shop item or ticket
+description: "Photos are attached afterwards with the shop photos upload widget (`/ext/finances/shop/photos/`), and sharing with `items/{itemId}/sharing`."
+tags: [ Finances ]
+source:
+  request: inferred
+  response: inferred
+path_params:
+  sectionId:
+    type: string
+    description: Section ID.
+body:
+  params:
+    name:
+      type: string
+      required: true
+    description:
+      type: string
+    price:
+      type: string
+      description: "Decimal with two places."
+    type:
+      type: string
+      enum: [ item, ticket ]
+      description: "Create only."
+    purchase_deadline:
+      type: string
+      description: "Tickets only."
+    delivery_collect:
+      type: string
+      enum: [ "true", "false" ]
+    delivery_ship:
+      type: string
+      enum: [ "true", "false" ]
+    shipping_fee:
+      type: string
+      description: "`0` unless `delivery_ship` is `true`."
+    visible:
+      type: string
+      enum: [ "true", "false" ]
+    "questions[<n>][prompt]":
+      type: string
+    "questions[<n>][required]":
+      type: string
+      enum: [ "true", "false" ]
+    "variants[<n>][variant_id]":
+      type: string
+      description: "Present when editing an existing variant."
+    "variants[<n>][label]":
+      type: string
+      description: "Empty for the single variant of an item without options."
+    "variants[<n>][options][<name>]":
+      type: string
+      description: "Value of the option `name` for this variant."
+    "variants[<n>][price]":
+      type: string
+    "variants[<n>][stock]":
+      type: string
+      description: "Omitted for unlimited stock."
+    "variants[<n>][stock_was]":
+      type: string
+      description: "Stock the editor loaded, so the server can detect a concurrent change."
+  example:
+    name: Group scarf
+    description: Group scarf.
+    price: "5.00"
+    type: item
+    delivery_collect: "true"
+    delivery_ship: "false"
+    shipping_fee: "0"
+    visible: "true"
+    "variants[0][label]": ""
+    "variants[0][price]": "5.00"
+response:
+  schema:
+    type: object
+    properties:
+      item:
+        $ref: FinanceShopItem
+    additionalProperties: true
+  description: "The saved item."
+sources: [ area.finances_shop.d2d3b74d7d0bad81fe03.js ]

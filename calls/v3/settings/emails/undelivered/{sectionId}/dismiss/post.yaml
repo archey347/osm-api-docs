@@ -1,0 +1,14 @@
+kind: v3-route
+method: POST
+path: "/v3/settings/emails/undelivered/{sectionId}/dismiss"
+summary: Clear the list of undelivered emails
+tags: [ Settings ]
+source:
+  request: inferred
+  response: unknown
+path_params:
+  sectionId:
+    type: string
+response:
+  description: Success. The web app ignores the body.
+sources: [ area.settings.23dbb893cc8a257a1975.js ]

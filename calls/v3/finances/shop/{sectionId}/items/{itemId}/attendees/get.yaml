@@ -1,0 +1,52 @@
+kind: v3-route
+method: GET
+path: "/v3/finances/shop/{sectionId}/items/{itemId}/attendees"
+summary: Ticket holders for a ticket item
+description: "Ticket items only."
+tags: [ Finances ]
+source:
+  request: inferred
+  response: inferred
+path_params:
+  sectionId:
+    type: string
+    description: Section ID.
+  itemId:
+    type: string
+    description: Shop item ID.
+query:
+  page:
+    type: string
+  format:
+    type: string
+    enum: [ csv ]
+    description: "Download the list as a CSV document instead."
+response:
+  schema:
+    type: object
+    properties:
+      attendees:
+        type: array
+        items:
+          type: object
+          properties:
+            member:
+              type: object
+              additionalProperties: true
+            quantity:
+              type: integer
+            variant_label:
+              type: string
+            payment_status:
+              type: string
+            section_name:
+              type: string
+            answers:
+              type: array
+              items:
+                type: object
+                additionalProperties: true
+          additionalProperties: true
+    additionalProperties: true
+  description: "`meta.next_page` is the next page number, or `false` on the last page."
+sources: [ area.finances_shop.d2d3b74d7d0bad81fe03.js ]

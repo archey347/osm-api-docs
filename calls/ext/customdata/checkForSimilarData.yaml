@@ -4,6 +4,7 @@ path: /ext/customdata/
 action: checkForSimilarData
 summary: Check for a similar existing column
 tags: [ Custom Data ]
+deprecated: "not found in the web app's code as of 2026-12-01"
 source:
   request: inferred
   response: inferred

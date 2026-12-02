@@ -1,0 +1,24 @@
+type: object
+description: "`data` of the shop overview."
+properties:
+  items:
+    type: array
+    items:
+      $ref: FinanceShopItem
+  settings:
+    type: object
+    nullable: true
+    description: "`null` until the section has set up its shop."
+    properties:
+      account_id: { }
+      enabled:
+        type: boolean
+      notify_new_orders:
+        type: boolean
+      auto_cancel_unpaid_days:
+        type: integer
+        nullable: true
+      account_available:
+        type: boolean
+    additionalProperties: true
+additionalProperties: true

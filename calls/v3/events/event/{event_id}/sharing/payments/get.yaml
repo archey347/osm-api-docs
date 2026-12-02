@@ -1,0 +1,59 @@
+kind: v3-route
+method: GET
+path: "/v3/events/event/{event_id}/sharing/payments"
+summary: Get online payment totals for a shared event
+description: "Fetched for the attending list of the host section's shared event. `totals` and `members` hold amounts per currency code in four buckets: `paid`, `processing`, `overdue`, `upcoming`."
+tags: [ Events ]
+source:
+  request: inferred
+  response: inferred
+path_params:
+  event_id:
+    type: string
+response:
+  schema:
+    type: object
+    properties:
+      available:
+        type: boolean
+        description: "True when the event has online payments to show."
+      sections:
+        type: object
+        description: "Section ID to currency code."
+        additionalProperties:
+          type: string
+      totals:
+        type: object
+        description: "Amounts per bucket, then per currency code."
+        additionalProperties:
+          type: object
+          additionalProperties:
+            type: number
+      members:
+        type: object
+        description: "Member's `scoutsectionid` to the same buckets as `totals`."
+        additionalProperties:
+          type: object
+          additionalProperties:
+            type: object
+            additionalProperties:
+              type: number
+    additionalProperties: true
+  examples:
+    default:
+      value:
+        available: true
+        sections:
+          "45001": GBP
+        totals:
+          paid: { GBP: 40.0 }
+          processing: { }
+          overdue: { GBP: 10.0 }
+          upcoming: { GBP: 20.0 }
+        members:
+          "1001":
+            paid: { GBP: 20.0 }
+            processing: { }
+            overdue: { }
+            upcoming: { GBP: 10.0 }
+sources: [ area.events_sharing.30d64f79ed4e0114af7c.js ]

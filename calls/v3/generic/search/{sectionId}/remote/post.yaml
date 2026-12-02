@@ -1,0 +1,39 @@
+kind: v3-route
+method: POST
+path: "/v3/generic/search/{sectionId}/remote"
+summary: Run remote search
+description: "Replaces the GET form, which sent the same values as query parameters."
+tags: [ Generic ]
+source:
+  request: inferred
+  response: inferred
+path_params:
+  sectionId:
+    type: string
+body:
+  params:
+    q:
+      type: string
+      required: true
+    term_id:
+      type: string
+      required: true
+  example:
+    q: Alex
+    term_id: "6100"
+response:
+  schema:
+    $ref: GenericRemoteSearchResponse
+  examples:
+    default:
+      value:
+        groups:
+          - type: members
+            label: Members
+            total: 1
+            see_all: null
+            items:
+              - title: Alex Scout
+                subtext: Example Troop
+  description: Result groups, one per remote search type.
+sources: [ ext.generic.c19850d62aee7f3af41f.js ]

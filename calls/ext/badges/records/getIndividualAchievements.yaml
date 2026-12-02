@@ -19,6 +19,9 @@ query:
   scout_id:
     type: string
     description: Member ID.
+  type_ids:
+    type: string
+    description: "Comma-separated badge type IDs to restrict the list to; sent for national sections."
 response:
   schema:
     $ref: BadgeItemsResponse
@@ -33,4 +36,4 @@ response:
             name: Teamwork
             picture: badges/teamwork.png
             awarded: "1"
-sources: [ "21.3e07bd5db1c55da1f0d3.js", ext.badges.6a63e40102b2845e63ab.js ]
+sources: [ "21.8d2ea3930e2306fe0347.js", ext.badges.3002e82bd1a5ff0aa6df.js ]

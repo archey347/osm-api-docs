@@ -1,0 +1,22 @@
+kind: v3-route
+method: GET
+path: "/v3/settings/emails/undelivered/{sectionId}/{emailId}/content"
+summary: Get the body of an undelivered email
+tags: [ Settings ]
+source:
+  request: inferred
+  response: inferred
+path_params:
+  sectionId:
+    type: string
+  emailId:
+    type: string
+response:
+  schema:
+    $ref: SettingsUndeliveredEmailContent
+  examples:
+    default:
+      value:
+        html: "<p>Hello</p>"
+  description: "`data.html` is null when the email is no longer kept."
+sources: [ area.settings.23dbb893cc8a257a1975.js ]

@@ -21,6 +21,7 @@ body:
       description: "Hide-until value from the notification's `dismiss_expires` or the clicked action's `dismiss`."
     reload:
       type: string
+      description: "No longer sent by the web app as of 2026-12-01."
   example:
     section_id: "45001"
     item: example_notification
@@ -34,4 +35,4 @@ response:
       value:
         hidden: true
   description: "`data.hidden` is `true` when the notification was hidden."
-sources: [ ext.generic.d987496afe1a0330ff1a.js, osm-de353b59e43da8164ac0b179aadfacd1.js ]
+sources: [ ext.users.7744ab19b2e333f28358.js ]

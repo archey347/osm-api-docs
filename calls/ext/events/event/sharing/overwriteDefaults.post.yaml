@@ -1,0 +1,28 @@
+kind: ext-action
+method: POST
+path: /ext/events/event/sharing/
+action: overwriteDefaults
+summary: Replace an event's details with the shared template
+notes: "Changes data."
+tags: [ Events ]
+source:
+  request: inferred
+  response: unknown
+body:
+  params:
+    eventid:
+      type: string
+      required: true
+    sectionid:
+      type: string
+      required: true
+  example:
+    eventid: "9600001"
+    sectionid: "45001"
+response:
+  schema:
+    anyOf:
+      - $ref: EventSharingStatus
+      - $ref: EventSharingAttendance
+      - $ref: EventSharingDefaults
+sources: [ ext.events.c200ddc77804e47c5a86.js, osm-97d0858a8fb606b7ee1d7965f40ba8c3.js ]

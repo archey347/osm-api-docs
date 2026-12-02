@@ -1,5 +1,12 @@
 type: object
 properties:
   lock_id:
+    description: "The lock's ID, or `false` when it could not be taken."
+  held_by:
     type: string
+    nullable: true
+    description: Who holds the lock when it could not be taken.
+  lease_minutes:
+    type: integer
+    nullable: true
 additionalProperties: true

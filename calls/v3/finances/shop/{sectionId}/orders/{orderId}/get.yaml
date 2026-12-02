@@ -1,0 +1,20 @@
+kind: v3-route
+method: GET
+path: "/v3/finances/shop/{sectionId}/orders/{orderId}"
+summary: Get an order
+tags: [ Finances ]
+source:
+  request: inferred
+  response: inferred
+path_params:
+  sectionId:
+    type: string
+    description: Section ID.
+  orderId:
+    type: string
+    description: Shop order ID.
+response:
+  schema:
+    $ref: FinanceShopOrderData
+  description: "`meta` holds `payment_history`, `refundable_amount` and `manual_payment_voidable`."
+sources: [ area.finances_shop.d2d3b74d7d0bad81fe03.js ]

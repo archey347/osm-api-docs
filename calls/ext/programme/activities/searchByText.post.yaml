@@ -1,0 +1,38 @@
+kind: ext-action
+method: POST
+path: /ext/programme/activities/
+action: searchByText
+summary: Search activities by text
+tags: [ Programme ]
+source:
+  request: inferred
+  response: inferred
+body:
+  params:
+    q:
+      type: string
+      required: true
+    section_id:
+      type: string
+      description: Section ID.
+    section:
+      type: string
+      description: "Section type; limits results to activities suitable for it. Omitted by the activity picker in the programme editor."
+  example:
+    q: knots
+    section_id: "45001"
+    section: scouts
+response:
+  schema:
+    $ref: ProgrammeActivitySearchResults
+  examples:
+    searchBy:
+      summary: Search results
+      value:
+        items:
+          - activityid: "7100001"
+            activity_unique_id: "7200001"
+            title: Knots Relay
+            description: Teams race to tie set knots.
+            icons: [ liked ]
+sources: [ ext.programme.08088922176c017986ae.js ]

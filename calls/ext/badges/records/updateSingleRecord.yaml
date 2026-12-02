@@ -23,6 +23,9 @@ body:
     batch:
       type: string
       description: "JSON array of changes (`updateSingleRecord`, `linkBadgeToItem`)."
+    origin:
+      type: string
+      description: "Client instance identifier added by the web app; purpose unconfirmed."
   example:
     section_id: "45001"
     badge_id: "1001"
@@ -33,4 +36,4 @@ body:
 response:
   schema:
     $ref: BadgeWriteResult
-sources: [ ext.badges.6a63e40102b2845e63ab.js ]
+sources: [ ext.badges.3002e82bd1a5ff0aa6df.js ]

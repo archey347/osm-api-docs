@@ -1,0 +1,15 @@
+kind: v3-route
+method: POST
+path: "/v3/member_time/{memberTimeId}/removeHistory"
+summary: Remove a membership's history
+description: "Used from the national member search; `memberTimeId` comes from that search result. The web app asks for confirmation first."
+tags: [ Members ]
+source:
+  request: inferred
+  response: inferred
+path_params:
+  memberTimeId:
+    type: string
+response:
+  description: Success. The web app ignores the body.
+sources: [ "21.8d2ea3930e2306fe0347.js" ]

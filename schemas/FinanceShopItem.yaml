@@ -1,0 +1,87 @@
+type: object
+description: A shop item or ticket.
+properties:
+  item_id: { }
+  name:
+    type: string
+  description:
+    type: string
+    nullable: true
+  type:
+    type: string
+    enum: [ item, ticket ]
+  currency:
+    type: string
+  price:
+    type: string
+  visible:
+    type: boolean
+  archived:
+    type: boolean
+  owned:
+    type: boolean
+    description: "False for an item shared in from another section."
+  owner_section_name:
+    type: string
+    nullable: true
+  purchase_deadline:
+    type: string
+    nullable: true
+    description: "Tickets only."
+  delivery_collect:
+    type: boolean
+  delivery_ship:
+    type: boolean
+  shipping_fee:
+    type: string
+  photos:
+    type: array
+    items:
+      type: object
+      properties:
+        url:
+          type: string
+        thumbnail_url:
+          type: string
+          nullable: true
+      additionalProperties: true
+  questions:
+    type: array
+    items:
+      type: object
+      properties:
+        question_id: { }
+        prompt:
+          type: string
+        required:
+          type: boolean
+      additionalProperties: true
+  variants:
+    type: array
+    items:
+      type: object
+      properties:
+        variant_id: { }
+        label:
+          type: string
+          description: "Empty for the single variant of an item without options."
+        options:
+          type: object
+          nullable: true
+          additionalProperties:
+            type: string
+        price:
+          type: string
+        stock:
+          type: integer
+          nullable: true
+          description: "`null` when unlimited."
+        reserved:
+          type: integer
+      additionalProperties: true
+  archived_variants:
+    type: array
+    items:
+      type: object
+      additionalProperties: true
+additionalProperties: true

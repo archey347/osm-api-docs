@@ -1,0 +1,24 @@
+kind: ext-action
+method: POST
+path: /ext/finances/invoices/
+action: finaliseInvoice
+summary: Finalise an invoice
+tags: [ Finances ]
+source:
+  request: inferred
+  response: inferred
+query:
+  sectionid:
+    type: string
+    description: Section ID.
+  invoiceid:
+    type: string
+response:
+  schema:
+    $ref: OkResponse
+  examples:
+    finaliseInvoice:
+      summary: finaliseInvoice
+      value:
+        ok: true
+sources: [ area.finances_invoices.21c4c0dc8d0f22724e3a.js, osm-97d0858a8fb606b7ee1d7965f40ba8c3.js ]

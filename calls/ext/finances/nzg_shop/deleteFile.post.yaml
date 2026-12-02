@@ -1,0 +1,19 @@
+kind: ext-action
+method: POST
+path: /ext/finances/nzg_shop/
+action: deleteFile
+summary: Delete a draft order
+tags: [ Finances ]
+source:
+  request: inferred
+  response: unknown
+query:
+  date:
+    type: string
+    description: "Order timestamp (`ts` from `getPastOrders`)."
+response:
+  schema:
+    anyOf:
+      - $ref: FinanceNzgItems
+      - $ref: FinanceNzgOrderJob
+sources: [ area.finances_nzg_shop.4868150e17e58c3f6d5b.js ]

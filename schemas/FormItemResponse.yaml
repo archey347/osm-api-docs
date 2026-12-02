@@ -1,0 +1,69 @@
+type: object
+properties:
+  item:
+    type: object
+    properties:
+      item_key:
+        type: string
+      sort_order:
+        type: integer
+      updated_at:
+        type: string
+      updated_by_name:
+        type: string
+        nullable: true
+      data:
+        type: object
+        additionalProperties: true
+        description: Column values by column key.
+      status:
+        type: string
+        nullable: true
+      due_on:
+        type: string
+        nullable: true
+    additionalProperties: true
+  field:
+    type: object
+    properties:
+      config:
+        type: object
+        properties:
+          columns:
+            type: array
+            items:
+              type: object
+              additionalProperties: true
+        additionalProperties: true
+    additionalProperties: true
+  completion:
+    type: object
+    properties:
+      form_name:
+        type: string
+      title:
+        type: string
+      section_id:
+        type: integer
+      group_and_section_name:
+        type: string
+    additionalProperties: true
+  access:
+    type: object
+    properties:
+      can_edit_all:
+        type: boolean
+      can_edit_action_block:
+        type: boolean
+    additionalProperties: true
+  prompt:
+    type: string
+    nullable: true
+  options:
+    type: object
+    additionalProperties: true
+  user_names:
+    type: object
+    additionalProperties: true
+additionalProperties: true
+description: "The save reply carries only `item`."

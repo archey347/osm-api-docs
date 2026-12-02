@@ -3,6 +3,7 @@ method: GET
 path: "/v3/generic/search/{sectionId}/remote"
 summary: Run remote search
 tags: [ Generic ]
+deprecated: "not found in the web app's code as of 2026-12-01; now sent as POST"
 source:
   request: inferred
   response: inferred

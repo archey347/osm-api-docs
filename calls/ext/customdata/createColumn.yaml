@@ -35,7 +35,7 @@ body:
         custom data group containing the column.
     value:
       type: string
-      description: "New value for the column (`updateColumn` action only)."
+      description: "New value for the column (`updateColumn` action only); no longer sent by the web app as of 2026-12-01."
     context:
       type: string
       enum: [ members ]
@@ -46,7 +46,6 @@ body:
     group_id: "7"
     label: Swimming ability
     column_reference: ""
-    value: "Yes"
     context: members
 response:
   schema:
@@ -56,4 +55,4 @@ response:
     structureWrite:
       summary: "`createColumn`, `updateColumnLabel`, `deleteColumn`, `addOtherColumns`, `deleteInvisibleValue`, `saveStructureSettings`"
       value: [ ]
-sources: [ ext.customdata.39da109e1f3de4a7b8b4.js ]
+sources: [ ext.customdata.e9cdc402c94381cae275.js ]

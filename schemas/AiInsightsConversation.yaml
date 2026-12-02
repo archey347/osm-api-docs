@@ -1,0 +1,9 @@
+type: object
+properties:
+  id: { }
+  title:
+    type: string
+    nullable: true
+  has_questions:
+    type: boolean
+additionalProperties: true

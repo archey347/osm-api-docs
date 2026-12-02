@@ -1,0 +1,21 @@
+kind: v3-route
+method: POST
+path: "/v3/finances/shop/{sectionId}/orders/{orderId}/payment-not-required"
+summary: Waive payment for an order
+description: "For an order with a manual payment that can still be voided."
+tags: [ Finances ]
+source:
+  request: inferred
+  response: inferred
+path_params:
+  sectionId:
+    type: string
+    description: Section ID.
+  orderId:
+    type: string
+    description: Shop order ID.
+response:
+  schema:
+    $ref: FinanceShopOrderData
+  description: "The updated order."
+sources: [ area.finances_shop.d2d3b74d7d0bad81fe03.js ]

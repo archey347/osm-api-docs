@@ -2,7 +2,7 @@ kind: v3-route
 method: POST
 path: /v3/helpcentre/gilbert/load
 summary: Load a Gilbert conversation for a record
-description: "Used on meeting pages to reload the conversation tied to an `associated_id`."
+description: "Send `associated_id` to reload the conversation tied to a meeting, or `section_id` to resume a stored one."
 tags: [ Help Centre ]
 source:
   request: inferred
@@ -17,7 +17,10 @@ body:
       required: true
     associated_id:
       type: string
-      required: true
+      description: Meeting the conversation is tied to.
+    section_id:
+      type: string
+      description: Sent instead of `associated_id` when resuming.
   example:
     guid: "00000000-0000-0000-0000-000000000000"
     mode: leader
@@ -33,4 +36,4 @@ response:
         answers: [ ]
         runs: [ ]
   description: "Conversation state, as for `GET /v3/helpcentre/gilbert`."
-sources: [ ext.helpcentre.b7a1deb267cad56138a2.js ]
+sources: [ ext.helpcentre.b01597ab81fdc1ad19d8.js ]

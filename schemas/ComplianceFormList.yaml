@@ -1,0 +1,42 @@
+type: object
+properties:
+  forms:
+    type: array
+    items:
+      type: object
+      properties:
+        form_id:
+          type: integer
+        name:
+          type: string
+        family:
+          type: string
+          description: "Compliance record type; the web app knows `compliance_premises_audit`, `compliance_checks`, `compliance_peep`, `compliance_tree_inspection`, `compliance_fire_checksheet`, `compliance_fire_action_plan` and `compliance_risk_register`."
+        archived:
+          type: boolean
+        count:
+          type: integer
+          description: Number of records filled in on this form.
+        open_actions:
+          type: integer
+        overdue:
+          type: integer
+        last_updated:
+          type: string
+          nullable: true
+          description: Date of the latest record.
+        attribution:
+          type: object
+          nullable: true
+          description: Source of the form's template.
+          properties:
+            title:
+              type: string
+            url:
+              type: string
+            edition:
+              type: string
+              description: Empty when the template is undated.
+          additionalProperties: true
+      additionalProperties: true
+additionalProperties: true

@@ -1,0 +1,5 @@
+type: object
+properties:
+  order:
+    $ref: FinanceShopOrder
+additionalProperties: true

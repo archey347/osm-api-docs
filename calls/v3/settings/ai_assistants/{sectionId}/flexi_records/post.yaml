@@ -1,0 +1,25 @@
+kind: v3-route
+method: POST
+path: "/v3/settings/ai_assistants/{sectionId}/flexi_records"
+summary: Choose the flexi-records the AI assistant can read
+description: "At most 50 records."
+tags: [ Settings ]
+source:
+  request: inferred
+  response: inferred
+path_params:
+  sectionId:
+    type: string
+body:
+  params:
+    records:
+      type: string
+      required: true
+      description: "JSON array of `{ extra_id, name }` for the allowed flexi-records."
+  example:
+    records: "[{\"extra_id\":5100001,\"name\":\"Camp skills\"}]"
+response:
+  schema:
+    $ref: SettingsAiAssistantsData
+  description: The settings after the change.
+sources: [ 3567.51dfed0b56302a4475bc.js ]

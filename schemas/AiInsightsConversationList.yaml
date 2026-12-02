@@ -1,0 +1,41 @@
+type: object
+properties:
+  conversations:
+    type: array
+    items:
+      $ref: AiInsightsConversation
+  max:
+    type: integer
+    description: Most conversations a section can keep.
+  usage:
+    type: object
+    properties:
+      percent_used:
+        type: number
+      window_days:
+        type: integer
+      available_from:
+        type: string
+        nullable: true
+        description: Set when the allowance is used up; the date it frees up again.
+      can_buy:
+        type: boolean
+    additionalProperties: true
+  killed:
+    type: boolean
+    description: True when the assistant is switched off.
+  suggestions:
+    type: array
+    items:
+      type: object
+      properties:
+        key:
+          type: string
+        title:
+          type: string
+        question:
+          type: string
+        prefill:
+          type: string
+      additionalProperties: true
+additionalProperties: true

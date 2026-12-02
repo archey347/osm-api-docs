@@ -1,0 +1,27 @@
+kind: v3-route
+method: POST
+path: "/v3/forms/{formId}/{completionId}/items/{fieldKey}/{itemKey}/delete"
+summary: Delete one row of a form completion's table field
+tags: [ Forms ]
+source:
+  request: inferred
+  response: unknown
+path_params:
+  formId:
+    type: string
+  completionId:
+    type: string
+  fieldKey:
+    type: string
+  itemKey:
+    type: string
+body:
+  params:
+    section_id:
+      type: string
+      required: true
+  example:
+    section_id: "3100"
+response:
+  description: Success. The web app ignores the body.
+sources: [ area.forms.b24d1edc6a862ddd1cad.js ]

@@ -39,14 +39,14 @@ Each call is labelled **observed** (seen in real traffic) or **inferred** (from 
 code). Treat inferred calls with more suspicion.
 
 <!-- coverage:start -->
-Label coverage of the 1118 operations in 0.6.0:
+Label coverage of the 1179 operations in 0.6.0:
 
 | | Observed | Inferred | Unknown |
 |---|---|---|---|
-| Request | 63 (6%) | 1055 (94%) | – |
-| Response | 62 (6%) | 1035 (93%) | 21 (2%) |
+| Request | 63 (5%) | 1116 (95%) | – |
+| Response | 62 (5%) | 1091 (93%) | 26 (2%) |
 
-62 (6%) are observed for both request and response. Unknown: the web app never reads the reply.
+62 (5%) are observed for both request and response. Unknown: the web app never reads the reply.
 <!-- coverage:end -->
 
 ## Things to know

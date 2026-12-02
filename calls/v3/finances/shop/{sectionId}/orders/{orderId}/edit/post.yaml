@@ -1,0 +1,48 @@
+kind: v3-route
+method: POST
+path: "/v3/finances/shop/{sectionId}/orders/{orderId}/edit"
+summary: Edit an order's lines and delivery address
+tags: [ Finances ]
+source:
+  request: inferred
+  response: inferred
+path_params:
+  sectionId:
+    type: string
+    description: Section ID.
+  orderId:
+    type: string
+    description: Shop order ID.
+body:
+  params:
+    "lines[<n>][line_id]":
+      type: string
+      description: "Send every line of the order."
+    "lines[<n>][quantity]":
+      type: string
+      description: "`0` removes the line; only changeable while the order is open and unpaid or free."
+    "lines[<n>][answers][<m>][question_id]":
+      type: string
+    "lines[<n>][answers][<m>][answer]":
+      type: string
+    "shipping[name]":
+      type: string
+    "shipping[address1]":
+      type: string
+    "shipping[address2]":
+      type: string
+    "shipping[address3]":
+      type: string
+    "shipping[address4]":
+      type: string
+    "shipping[postcode]":
+      type: string
+      description: "Shipping fields are sent only for orders that are shipped."
+  example:
+    "lines[0][line_id]": "7500001"
+    "lines[0][quantity]": "2"
+response:
+  schema:
+    $ref: FinanceShopOrderData
+  description: "The updated order."
+sources: [ area.finances_shop.d2d3b74d7d0bad81fe03.js ]

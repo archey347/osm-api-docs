@@ -1,0 +1,55 @@
+kind: v3-route
+method: GET
+path: "/v3/finances/shop/{sectionId}"
+summary: Shop items and settings
+tags: [ Finances ]
+source:
+  request: inferred
+  response: inferred
+path_params:
+  sectionId:
+    type: string
+    description: Section ID.
+query:
+  include_archived:
+    type: string
+    enum: [ "true" ]
+    description: "Also return archived items."
+response:
+  schema:
+    $ref: FinanceShopItems
+  examples:
+    default:
+      value:
+        items:
+          - item_id: 7300001
+            name: Group scarf
+            description: Group scarf.
+            type: item
+            currency: GBP
+            price: "5.00"
+            visible: true
+            archived: false
+            owned: true
+            owner_section_name: null
+            purchase_deadline: null
+            delivery_collect: true
+            delivery_ship: false
+            shipping_fee: "0.00"
+            photos: [ ]
+            questions: [ ]
+            variants:
+              - variant_id: 7400001
+                label: ""
+                options: null
+                price: "5.00"
+                stock: null
+                reserved: 0
+        settings:
+          account_id: 7600001
+          enabled: true
+          notify_new_orders: false
+          auto_cancel_unpaid_days: 7
+          account_available: true
+  description: "`meta` holds `currency`, `accounts` (payment accounts the section can use), `accounts_restricted` and `has_archived_items`."
+sources: [ area.finances_shop.d2d3b74d7d0bad81fe03.js ]

@@ -12,6 +12,9 @@ query:
     type: string
 body:
   params:
+    type:
+      type: string
+      description: "Event type key; sent only when the section configures single-select event types. Further fields from the section's additional-information config are sent under their own `varname`."
     name:
       type: string
     location:
@@ -94,4 +97,4 @@ response:
           message: The end date must be after the start date.
           code: date-order
         meta: [ ]
-sources: [ ext.events.4fe61901f961aaf5b232.js, osm-de353b59e43da8164ac0b179aadfacd1.js ]
+sources: [ ext.events.c200ddc77804e47c5a86.js, osm-97d0858a8fb606b7ee1d7965f40ba8c3.js ]

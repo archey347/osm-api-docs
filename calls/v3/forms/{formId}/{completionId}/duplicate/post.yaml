@@ -1,0 +1,34 @@
+kind: v3-route
+method: POST
+path: "/v3/forms/{formId}/{completionId}/duplicate"
+summary: Duplicate a form completion
+tags: [ Forms ]
+source:
+  request: inferred
+  response: inferred
+path_params:
+  formId:
+    type: string
+  completionId:
+    type: string
+body:
+  params:
+    section_id:
+      type: string
+      required: true
+    title:
+      type: string
+      required: true
+      description: Title for the copy.
+  example:
+    section_id: "3100"
+    title: Summer camp consent (copy)
+response:
+  schema:
+    $ref: FormDuplicateResponse
+  examples:
+    default:
+      value:
+        id: 4100002
+  description: "The new completion's ID in `data.id`; the web app opens it."
+sources: [ area.forms.b24d1edc6a862ddd1cad.js ]

@@ -218,6 +218,14 @@ export const AccountingTrustees = php(z.looseObject({ people: lax(z.array(php(z.
 export type AccountingTrustees = z.output<typeof AccountingTrustees>;
 export const AccountingVisibleCategories = php(z.record(z.string(), z.unknown()));
 export type AccountingVisibleCategories = z.output<typeof AccountingVisibleCategories>;
+export const AiInsightsConversation = php(z.looseObject({ id: z.unknown().optional(), title: lax(z.string().nullable()), has_questions: lax(z.boolean()) }));
+export type AiInsightsConversation = z.output<typeof AiInsightsConversation>;
+export const AiInsightsConversationChange = php(z.looseObject({ conversations: lax(z.array(AiInsightsConversation)), conversation: lax(AiInsightsConversation) }));
+export type AiInsightsConversationChange = z.output<typeof AiInsightsConversationChange>;
+export const AiInsightsConversationList = php(z.looseObject({ conversations: lax(z.array(AiInsightsConversation)), max: lax(z.number()), usage: lax(php(z.looseObject({ percent_used: lax(z.number()), window_days: lax(z.number()), available_from: lax(z.string().nullable()), can_buy: lax(z.boolean()) }))), killed: lax(z.boolean()), suggestions: lax(z.array(php(z.looseObject({ key: lax(z.string()), title: lax(z.string()), question: lax(z.string()), prefill: lax(z.string()) })))) }));
+export type AiInsightsConversationList = z.output<typeof AiInsightsConversationList>;
+export const AiInsightsPeople = php(z.looseObject({ people: lax(z.array(php(z.record(z.string(), z.unknown())))) }));
+export type AiInsightsPeople = z.output<typeof AiInsightsPeople>;
 export const AiTrusteeSummaryResponse = php(z.looseObject({ data: lax(php(z.looseObject({ meetings: lax(z.array(php(z.looseObject({ title: lax(z.string()) })))), events: lax(z.array(php(z.looseObject({ title: lax(z.string()) })))), chief_scout_awards: lax(z.number()) }))) }));
 export type AiTrusteeSummaryResponse = z.output<typeof AiTrusteeSummaryResponse>;
 export const AttendanceBadgeRequirement = php(z.looseObject({ badge: lax(z.string()), badge_id: lax(z.string()), badge_version: lax(z.string()), column_id: lax(z.string()), badgeName: lax(z.string()), badgetype: lax(z.string()), columngroup: lax(z.string()), columnname: lax(z.string()), description: lax(z.string()), data: lax(z.string()), eveningid: lax(z.number()), meetingdate: lax(z.string()), link_from: lax(z.string()), name: lax(z.string()), section: lax(z.string()), sameas_counter: lax(z.number()), sectionid: lax(z.number()) }));
@@ -256,6 +264,8 @@ export const BadgeEditCoreDetailsResponse = php(z.looseObject({ badge_id: z.unkn
 export type BadgeEditCoreDetailsResponse = z.output<typeof BadgeEditCoreDetailsResponse>;
 export const BadgeEditStartResponse = php(z.looseObject({ new_version: lax(z.boolean()), details: lax(php(z.looseObject({ name: lax(z.string()), description: lax(z.string()), parents_description: lax(z.string()), group_name: lax(z.string()), use_points: z.unknown().optional(), config: lax(php(z.record(z.string(), z.unknown()))) }))), myscout: lax(z.string()), myscoutShirt: lax(z.string()), sections: lax(z.array(z.string())) }));
 export type BadgeEditStartResponse = z.output<typeof BadgeEditStartResponse>;
+export const BadgeForecastResponse = php(z.looseObject({ term: lax(php(z.record(z.string(), z.unknown())).nullable()), ended_term: lax(php(z.looseObject({ name: lax(z.string()) })).nullable()), today: lax(z.string()), badges: lax(z.array(php(z.looseObject({ badge_id: lax(z.number()), level: lax(z.number().nullable()), will_complete: lax(z.array(php(z.looseObject({ member_id: lax(z.number()), via: lax(z.array(z.unknown())) })))), will_complete_if: lax(z.array(php(z.looseObject({ member_id: lax(z.number()), via: lax(z.array(z.unknown())), conditions: lax(z.array(z.unknown())) })))) })))), members: lax(z.array(php(z.record(z.string(), z.unknown())))), badge_details: lax(php(z.record(z.string(), z.unknown()))), stock: lax(z.array(php(z.looseObject({ buy_including_if: lax(z.number()) })))), to_record: lax(z.array(php(z.looseObject({ meeting_id: lax(z.number()), date: lax(z.string()), title: lax(z.string()), children: lax(z.array(php(z.looseObject({ member_id: lax(z.number()), requirements: lax(z.array(php(z.looseObject({ label: lax(z.string()), badge: lax(z.string()) })))) })))) })))), count_based_planned: lax(z.array(php(z.record(z.string(), z.unknown())))), blocking_requirements: lax(z.array(php(z.looseObject({ badge_id: lax(z.number()), badge: lax(z.string()), level: lax(z.number().nullable()) })))), activity_ideas: lax(z.array(php(z.record(z.string(), z.unknown())))), one_more_requirement: lax(z.array(php(z.record(z.string(), z.unknown())))), summary: lax(php(z.looseObject({ meetings_to_record: lax(z.number()) }))), checked: lax(php(z.looseObject({ stock: lax(z.boolean()) }))) }));
+export type BadgeForecastResponse = z.output<typeof BadgeForecastResponse>;
 export const BadgeHomeworkListResponse = z.array(php(z.looseObject({ badge_id: z.unknown().optional(), badge_version: z.unknown().optional(), name: lax(z.string()), picture: lax(z.string()), type_id: z.unknown().optional() })));
 export type BadgeHomeworkListResponse = z.output<typeof BadgeHomeworkListResponse>;
 export const BadgeHomeworkMembersResponse = z.array(php(z.looseObject({ scout_id: z.unknown().optional(), firstname: lax(z.string()), lastname: lax(z.string()), uploads: z.unknown().optional(), covered_requirements: lax(z.array(z.unknown())), completed_requirements: lax(z.array(z.unknown())), updated_at: lax(z.string()) })));
@@ -410,6 +420,8 @@ export const CommentStrict = php(z.looseObject({ id: z.number().optional(), user
 export type CommentStrict = z.output<typeof CommentStrict>;
 export const CommentListResponseStrict = z.array(CommentStrict);
 export type CommentListResponseStrict = z.output<typeof CommentListResponseStrict>;
+export const ComplianceFormList = php(z.looseObject({ forms: lax(z.array(php(z.looseObject({ form_id: lax(z.number()), name: lax(z.string()), family: lax(z.string()), archived: lax(z.boolean()), count: lax(z.number()), open_actions: lax(z.number()), overdue: lax(z.number()), last_updated: lax(z.string().nullable()), attribution: lax(php(z.looseObject({ title: lax(z.string()), url: lax(z.string()), edition: lax(z.string()) })).nullable()) })))) }));
+export type ComplianceFormList = z.output<typeof ComplianceFormList>;
 export const CustomDataAvailableColumns = php(z.looseObject({ items: lax(z.array(php(z.looseObject({ column_id: z.unknown().optional(), name: lax(z.string()), disabled: lax(z.boolean()) })))) }));
 export type CustomDataAvailableColumns = z.output<typeof CustomDataAvailableColumns>;
 export const CustomDataColumn = php(z.looseObject({ column_id: lax(z.number()), type: lax(z.string()), required: lax(z.string()), display_in_advanced_view: lax(z.string()), display_if_empty: lax(z.string()), hide_from_group_display: lax(z.string()), config: lax(php(z.record(z.string(), z.unknown()))), varname: lax(z.string()), label: lax(z.string()), value: z.unknown().optional(), is_core: lax(z.string()), order: lax(z.string()), force_read_only: lax(z.string()), special_permissions: lax(z.string()), permissions: lax(z.array(z.string())), orig_label: lax(z.string()) }));
@@ -696,6 +708,14 @@ export const FinanceOnlinePaymentUninitiated = php(z.looseObject({ items: lax(z.
 export type FinanceOnlinePaymentUninitiated = z.output<typeof FinanceOnlinePaymentUninitiated>;
 export const FinanceOnlinePaymentsForScheme = php(z.looseObject({ identifier: lax(z.string()), items: lax(z.array(php(z.looseObject({ paymentid: lax(z.string()), name: lax(z.string()), date: lax(z.string()) })))) }));
 export type FinanceOnlinePaymentsForScheme = z.output<typeof FinanceOnlinePaymentsForScheme>;
+export const FinanceShopItem = php(z.looseObject({ item_id: z.unknown().optional(), name: lax(z.string()), description: lax(z.string().nullable()), type: lax(z.string()), currency: lax(z.string()), price: lax(z.string()), visible: lax(z.boolean()), archived: lax(z.boolean()), owned: lax(z.boolean()), owner_section_name: lax(z.string().nullable()), purchase_deadline: lax(z.string().nullable()), delivery_collect: lax(z.boolean()), delivery_ship: lax(z.boolean()), shipping_fee: lax(z.string()), photos: lax(z.array(php(z.looseObject({ url: lax(z.string()), thumbnail_url: lax(z.string().nullable()) })))), questions: lax(z.array(php(z.looseObject({ question_id: z.unknown().optional(), prompt: lax(z.string()), required: lax(z.boolean()) })))), variants: lax(z.array(php(z.looseObject({ variant_id: z.unknown().optional(), label: lax(z.string()), options: lax(php(z.record(z.string(), lax(z.string()))).nullable()), price: lax(z.string()), stock: lax(z.number().nullable()), reserved: lax(z.number()) })))), archived_variants: lax(z.array(php(z.record(z.string(), z.unknown())))) }));
+export type FinanceShopItem = z.output<typeof FinanceShopItem>;
+export const FinanceShopItems = php(z.looseObject({ items: lax(z.array(FinanceShopItem)), settings: lax(php(z.looseObject({ account_id: z.unknown().optional(), enabled: lax(z.boolean()), notify_new_orders: lax(z.boolean()), auto_cancel_unpaid_days: lax(z.number().nullable()), account_available: lax(z.boolean()) })).nullable()) }));
+export type FinanceShopItems = z.output<typeof FinanceShopItems>;
+export const FinanceShopOrder = php(z.looseObject({ order_id: z.unknown().optional(), order_number: z.unknown().optional(), created_at: lax(z.string()), status: lax(z.string()), payment_status: lax(z.string()), delivery_method: lax(z.string()), tickets_only: z.unknown().optional(), currency: lax(z.string()), shipping_fee: lax(z.string()), total: lax(z.string()), member: lax(php(z.looseObject({ member_id: z.unknown().optional(), firstname: lax(z.string()), lastname: lax(z.string()), photo_guid: lax(z.string().nullable()) }))), shipping: lax(php(z.looseObject({ name: lax(z.string()), address1: lax(z.string()), address2: lax(z.string()), address3: lax(z.string()), address4: lax(z.string()), postcode: lax(z.string()) })).nullable()), lines: lax(z.array(php(z.looseObject({ line_id: z.unknown().optional(), item_name: lax(z.string()), variant_label: lax(z.string()), quantity: lax(z.number()), unit_price: lax(z.string()), owned: lax(z.boolean()), section_name: lax(z.string()), answers: lax(z.array(php(z.looseObject({ question_id: z.unknown().optional(), question: lax(z.string()), answer: lax(z.string()) })))) })))) }));
+export type FinanceShopOrder = z.output<typeof FinanceShopOrder>;
+export const FinanceShopOrderData = php(z.looseObject({ order: lax(FinanceShopOrder) }));
+export type FinanceShopOrderData = z.output<typeof FinanceShopOrderData>;
 export const FinanceShopPhotoManifest = php(z.looseObject({ manifest: lax(php(z.record(z.string(), lax(php(z.looseObject({ photo_id: lax(z.number()), path: lax(z.string()), sort_order: lax(z.number().nullable()), preview: z.unknown().optional(), preview_sizes: lax(php(z.looseObject({ dialog: lax(z.string()) }))) })))))) }));
 export type FinanceShopPhotoManifest = z.output<typeof FinanceShopPhotoManifest>;
 export const FinanceStatusResponse = php(z.looseObject({ status: lax(z.boolean()), error: z.unknown().optional(), data: z.unknown().optional(), meta: z.unknown().optional() }));
@@ -722,6 +742,10 @@ export const FormCompletionResponse = php(z.looseObject({ id: lax(z.number()), f
 export type FormCompletionResponse = z.output<typeof FormCompletionResponse>;
 export const FormCompletionResponseStrict = php(z.looseObject({ id: z.number().optional(), form_id: z.number().optional(), title: z.string().optional(), section_id: z.number().optional(), associated_type: z.string().nullable().optional(), associated_id: z.string().nullable().optional(), state: z.string().nullable().optional(), created_by: php(z.record(z.string(), z.unknown())).nullable().optional(), created_at: z.string().optional(), created_at_local_datetime: z.string().optional(), updated_by: php(z.record(z.string(), z.unknown())).nullable().optional(), updated_at: z.string().optional(), updated_at_local_datetime: z.string().optional(), delete_at: z.string().nullable().optional(), deleted_at: z.string().nullable().optional(), values: z.array(php(z.looseObject({ id: z.number().optional(), form_id: z.number().optional(), form_completion_id: z.number().optional(), form_field_id: z.number().optional(), data: z.unknown().optional(), created_at: z.string().optional(), updated_at: z.string().optional() }))).optional() }));
 export type FormCompletionResponseStrict = z.output<typeof FormCompletionResponseStrict>;
+export const FormDuplicateResponse = php(z.looseObject({ id: lax(z.number()) }));
+export type FormDuplicateResponse = z.output<typeof FormDuplicateResponse>;
+export const FormItemResponse = php(z.looseObject({ item: lax(php(z.looseObject({ item_key: lax(z.string()), sort_order: lax(z.number()), updated_at: lax(z.string()), updated_by_name: lax(z.string().nullable()), data: lax(php(z.record(z.string(), z.unknown()))), status: lax(z.string().nullable()), due_on: lax(z.string().nullable()) }))), field: lax(php(z.looseObject({ config: lax(php(z.looseObject({ columns: lax(z.array(php(z.record(z.string(), z.unknown())))) }))) }))), completion: lax(php(z.looseObject({ form_name: lax(z.string()), title: lax(z.string()), section_id: lax(z.number()), group_and_section_name: lax(z.string()) }))), access: lax(php(z.looseObject({ can_edit_all: lax(z.boolean()), can_edit_action_block: lax(z.boolean()) }))), prompt: lax(z.string().nullable()), options: lax(php(z.record(z.string(), z.unknown()))), user_names: lax(php(z.record(z.string(), z.unknown()))) }));
+export type FormItemResponse = z.output<typeof FormItemResponse>;
 export const FormResponse = php(z.record(z.string(), z.unknown()));
 export type FormResponse = z.output<typeof FormResponse>;
 export const FormResponseStrict = php(z.record(z.string(), z.unknown()));
@@ -736,7 +760,7 @@ export const GenericDownloadManifest = php(z.looseObject({ manifest: lax(php(z.r
 export type GenericDownloadManifest = z.output<typeof GenericDownloadManifest>;
 export const GenericJobInfoResponse = php(z.looseObject({ status: lax(z.string()), finished: lax(z.boolean()), completed_data: lax(z.string().nullable()) }));
 export type GenericJobInfoResponse = z.output<typeof GenericJobInfoResponse>;
-export const GenericLockResponse = php(z.looseObject({ lock_id: lax(z.string()) }));
+export const GenericLockResponse = php(z.looseObject({ lock_id: z.unknown().optional(), held_by: lax(z.string().nullable()), lease_minutes: lax(z.number().nullable()) }));
 export type GenericLockResponse = z.output<typeof GenericLockResponse>;
 export const GenericMemberIdsResponse = z.array(z.unknown());
 export type GenericMemberIdsResponse = z.output<typeof GenericMemberIdsResponse>;
@@ -864,7 +888,7 @@ export const MembersList = php(z.looseObject({ identifier: lax(z.string()), phot
 export type MembersList = z.output<typeof MembersList>;
 export const MembersListStrict = php(z.looseObject({ identifier: z.string(), photos: z.boolean().optional(), items: z.array(php(z.record(z.string(), z.unknown()))) }));
 export type MembersListStrict = z.output<typeof MembersListStrict>;
-export const MenuPreferenceResponse = php(z.looseObject({ data: lax(php(z.looseObject({ hidden: lax(z.array(z.string())) }))) }));
+export const MenuPreferenceResponse = php(z.looseObject({ data: lax(php(z.looseObject({ hidden: lax(z.array(z.string())), order: lax(php(z.record(z.string(), lax(z.array(z.string()))))) }))) }));
 export type MenuPreferenceResponse = z.output<typeof MenuPreferenceResponse>;
 export const MyMemberEnvelope = php(z.looseObject({ status: lax(z.boolean()), error: lax(php(z.looseObject({ message: lax(z.string()), code: z.unknown().optional() })).nullable()) }));
 export type MyMemberEnvelope = z.output<typeof MyMemberEnvelope>;
@@ -1056,6 +1080,8 @@ export const SelectedContactEmailsStrict = php(z.looseObject({ emails: php(z.rec
 export type SelectedContactEmailsStrict = z.output<typeof SelectedContactEmailsStrict>;
 export const SettingsAccountChangeResponse = php(z.looseObject({ status: lax(z.boolean()), incorrect_password: lax(z.boolean()), error: lax(z.array(z.string())), prefs: lax(php(z.record(z.string(), z.unknown()))) }));
 export type SettingsAccountChangeResponse = z.output<typeof SettingsAccountChangeResponse>;
+export const SettingsAiAssistantsData = php(z.looseObject({ enabled: lax(z.boolean()), external_mcp: lax(z.boolean()), has_ai_upgrade: lax(z.boolean()), event_columns: lax(z.boolean()), labels: z.unknown().optional(), flexi_records: lax(z.array(php(z.looseObject({ extra_id: z.unknown().optional(), name: lax(z.string()), allowed: lax(z.boolean()) })))), contact_fields: lax(z.array(php(z.looseObject({ key: lax(z.string()), kind: lax(z.string()), group: lax(z.string()), part: lax(z.string()), label: lax(z.string()), allowed: lax(z.boolean()) })))) }));
+export type SettingsAiAssistantsData = z.output<typeof SettingsAiAssistantsData>;
 export const SettingsChatRoom = php(z.looseObject({ id: z.unknown().optional(), audience_type: lax(z.string()), owning_section_id: z.unknown().optional(), chat_room_sections: lax(z.array(php(z.looseObject({ section_id: z.unknown().optional() })))) }));
 export type SettingsChatRoom = z.output<typeof SettingsChatRoom>;
 export const SettingsChatRoomsResponse = php(z.looseObject({ chat_rooms: lax(z.array(SettingsChatRoom)) }));
@@ -1092,6 +1118,10 @@ export const SettingsSubscription = php(z.looseObject({ subscription_id: z.unkno
 export type SettingsSubscription = z.output<typeof SettingsSubscription>;
 export const SettingsTermsResponse = php(z.looseObject({ terms: lax(z.array(php(z.record(z.string(), z.unknown())))) }));
 export type SettingsTermsResponse = z.output<typeof SettingsTermsResponse>;
+export const SettingsUndeliveredEmailContent = php(z.looseObject({ html: lax(z.string().nullable()) }));
+export type SettingsUndeliveredEmailContent = z.output<typeof SettingsUndeliveredEmailContent>;
+export const SettingsUndeliveredEmailList = php(z.looseObject({ emails: lax(z.array(php(z.looseObject({ id: z.unknown().optional(), subject: lax(z.string()), from_name: lax(z.string()), from_email: lax(z.string()), received_at: lax(z.string().nullable()), reason: lax(z.string()), has_content: lax(z.boolean()) })))), total: lax(z.number()), upgrade_expired_on: lax(z.string().nullable()) }));
+export type SettingsUndeliveredEmailList = z.output<typeof SettingsUndeliveredEmailList>;
 export const SettingsUpgradeHistory = php(z.looseObject({ data: lax(z.array(php(z.looseObject({ id: z.unknown().optional(), date: lax(z.string()), paid_by: lax(z.string()), amount: lax(z.string()) })))) }));
 export type SettingsUpgradeHistory = z.output<typeof SettingsUpgradeHistory>;
 export const SettingsWaitingListSettingsData = php(z.looseObject({ enabled: lax(z.boolean()), url: lax(z.string()), contact_group: z.unknown().optional(), fields: lax(php(z.record(z.string(), lax(php(z.looseObject({ label: lax(z.string()), required: lax(z.boolean()), force_required: lax(z.boolean()), identifier: z.unknown().optional(), varname: z.unknown().optional() })))))) }));
@@ -1598,7 +1628,7 @@ export const OsmApi = {
         path: "/ext/badges/records/",
         action: "getIndividualAchievements",
         source: {"request":"inferred","response":"inferred"},
-        params: p<undefined, { section?: "squirrels" | "beavers" | "cubs" | "scouts" | "explorers"; section_id?: string; scout_id?: string }, undefined>(),
+        params: p<undefined, { section?: "squirrels" | "beavers" | "cubs" | "scouts" | "explorers"; section_id?: string; scout_id?: string; type_ids?: string }, undefined>(),
         response: { data: lax(BadgeItemsResponse), envelope: false, strict: false },
       }),
       /** Link a badge to an item */
@@ -1699,7 +1729,7 @@ export const OsmApi = {
         path: "/ext/badges/records/",
         action: "updateSingleRecord",
         source: {"request":"inferred","response":"inferred"},
-        params: p<undefined, undefined, { badge_id?: string | number; badge_version?: string | number; section_id?: string | number; scoutid?: string | number; field?: string | number; value?: string | number; payload?: string | number; batch?: string }>(),
+        params: p<undefined, undefined, { badge_id?: string | number; badge_version?: string | number; section_id?: string | number; scoutid?: string | number; field?: string | number; value?: string | number; payload?: string | number; batch?: string; origin?: string }>(),
         response: { data: lax(BadgeWriteResult), envelope: false, strict: false },
       }),
     },
@@ -2057,7 +2087,7 @@ export const OsmApi = {
       params: p<undefined, undefined, { section_id?: string; associated_type?: "member" }>(),
       response: { data: lax(CustomDataStructureSettings), envelope: true, strict: false },
     }),
-    /** Check for a similar existing column */
+    /** Check for a similar existing column @deprecated not found in the web app's code as of 2026-12-01 */
     checkForSimilarData: defineCall({
       id: "POST /ext/customdata/?action=checkForSimilarData",
       kind: "ext-action",
@@ -2065,6 +2095,7 @@ export const OsmApi = {
       path: "/ext/customdata/",
       action: "checkForSimilarData",
       source: {"request":"inferred","response":"inferred"},
+      deprecated: "not found in the web app's code as of 2026-12-01",
       params: p<undefined, { section_id?: string }, { label?: string; column_reference?: string; associated_id?: string; associated_type?: "member"; associated_is_section?: string; group_id?: string; context?: "members" }>(),
       response: { data: lax(CustomDataSimilarData), envelope: true, strict: false },
     }),
@@ -2179,7 +2210,7 @@ export const OsmApi = {
         params: p<undefined, { section_id: string }, { status: "parent_portal_visibility" | "camp_export_visibility"; group_id?: string; column_id?: string; visibility?: string }>(),
         response: { data: lax(CustomDataColumnVisibility), envelope: true, strict: false },
       }),
-      /** Set visibility for several custom columns */
+      /** Set visibility for several custom columns @deprecated not found in the web app's code as of 2026-12-01 */
       updateLeaderVisibilityBulk: defineCall({
         id: "POST /ext/customdata/members/?action=updateLeaderVisibilityBulk",
         kind: "ext-action",
@@ -2187,6 +2218,7 @@ export const OsmApi = {
         path: "/ext/customdata/members/",
         action: "updateLeaderVisibilityBulk",
         source: {"request":"inferred","response":"inferred"},
+        deprecated: "not found in the web app's code as of 2026-12-01",
         params: p<undefined, { section_id: string }, { status: "parent_portal_visibility" | "camp_export_visibility"; "data[{n}][group_id]"?: string }>(),
         response: { data: lax(CustomDataColumnVisibility), envelope: true, strict: false },
       }),
@@ -2542,7 +2574,7 @@ export const OsmApi = {
         path: "/ext/events/event/",
         action: "add",
         source: {"request":"inferred","response":"inferred"},
-        params: p<undefined, { sectionid?: string }, { name?: string; location?: string; startdate?: string; starttime?: string; enddate?: string; endtime?: string; attendancelimit?: string; limitincludesleaders?: string; notes?: string; confdate?: string; cost?: string; tbc?: "yes" | "no"; kit_list_collection_id?: string; allowchanges?: "true" | "false"; disablereminders?: "true" | "false"; allowbooking?: "true" | "false"; attendancereminder?: string }>(),
+        params: p<undefined, { sectionid?: string }, { type?: string; name?: string; location?: string; startdate?: string; starttime?: string; enddate?: string; endtime?: string; attendancelimit?: string; limitincludesleaders?: string; notes?: string; confdate?: string; cost?: string; tbc?: "yes" | "no"; kit_list_collection_id?: string; allowchanges?: "true" | "false"; disablereminders?: "true" | "false"; allowbooking?: "true" | "false"; attendancereminder?: string }>(),
         response: { data: lax(EventAdded), envelope: false, strict: false },
       }),
       /** Add a column to an event */
@@ -2567,7 +2599,7 @@ export const OsmApi = {
         params: p<undefined, { sectionid?: string; eventid?: string; paymentid?: string; existing_attendees?: "0" | "1" }, undefined>(),
         response: { data: lax(EventColumns), envelope: false, strict: false },
       }),
-      /** Archive or unarchive an event */
+      /** Archive or unarchive an event @deprecated not found in the web app's code as of 2026-12-01 (now sent as POST) */
       archiveGet: defineCall({
         id: "GET /ext/events/event/?action=archive",
         kind: "ext-action",
@@ -2575,6 +2607,7 @@ export const OsmApi = {
         path: "/ext/events/event/",
         action: "archive",
         source: {"request":"inferred","response":"inferred"},
+        deprecated: "not found in the web app's code as of 2026-12-01 (now sent as POST)",
         params: p<undefined, { sectionid?: string; eventid?: string; archived?: "0" | "1" }, undefined>(),
         response: { data: lax(EventLegacyOk), envelope: false, strict: false },
       }),
@@ -2589,7 +2622,7 @@ export const OsmApi = {
         params: p<undefined, { sectionid?: string; eventid?: string; archived?: "0" | "1" }, { remove_attachments?: "true" | "false" }>(),
         response: { data: lax(EventLegacyOk), envelope: false, strict: false },
       }),
-      /** Delete an event */
+      /** Delete an event @deprecated not found in the web app's code as of 2026-12-01 (now sent as POST) */
       deleteGet: defineCall({
         id: "GET /ext/events/event/?action=delete",
         kind: "ext-action",
@@ -2597,6 +2630,7 @@ export const OsmApi = {
         path: "/ext/events/event/",
         action: "delete",
         source: {"request":"inferred","response":"inferred"},
+        deprecated: "not found in the web app's code as of 2026-12-01 (now sent as POST)",
         params: p<undefined, { sectionid?: string; eventid?: string }, undefined>(),
         response: { data: lax(EventLegacyOk), envelope: false, strict: false },
       }),
@@ -2865,6 +2899,17 @@ export const OsmApi = {
           params: p<undefined, { eventid: string; sectionid: string; _v?: "2"; attendance?: "Reserved" }, undefined>(),
           response: { data: lax(EventSharingAttendanceData), envelope: true, strict: false },
         }),
+        /** Count emailable contacts per section for a shared event */
+        getEmailContacts: defineCall({
+          id: "POST /ext/events/event/sharing/?action=getEmailContacts",
+          kind: "ext-action",
+          method: "POST",
+          path: "/ext/events/event/sharing/",
+          action: "getEmailContacts",
+          source: {"request":"inferred","response":"inferred"},
+          params: p<undefined, undefined, { section_id?: string; event_id?: string; contactGroups?: string; breakdown?: "true" }>(),
+          response: { data: lax(php(z.looseObject({ daily_limit_reached: lax(z.boolean()), breakdown: lax(z.union([php(z.record(z.string(), z.unknown())), z.array(z.unknown())])) }))), envelope: false, strict: false },
+        }),
         /** Count sections an invite would reach */
         getHierarchyInviteCount: defineCall({
           id: "POST /ext/events/event/sharing/?action=getHierarchyInviteCount",
@@ -2909,15 +2954,27 @@ export const OsmApi = {
           params: p<undefined, { eventid: string; sectionid: string; _v?: "2" }, undefined>(),
           response: { data: lax(EventSharingStatusData), envelope: true, strict: false },
         }),
-        /** Replace an event's details with the shared template */
-        overwriteDefaults: defineCall({
+        /** Replace an event's details with the shared template @deprecated not found in the web app's code as of 2026-12-01 (now sent as POST) */
+        overwriteDefaultsGet: defineCall({
           id: "GET /ext/events/event/sharing/?action=overwriteDefaults",
           kind: "ext-action",
           method: "GET",
           path: "/ext/events/event/sharing/",
           action: "overwriteDefaults",
           source: {"request":"inferred","response":"unknown"},
+          deprecated: "not found in the web app's code as of 2026-12-01 (now sent as POST)",
           params: p<undefined, { eventid: string; sectionid: string }, undefined>(),
+          response: { data: lax(z.union([EventSharingStatus, EventSharingAttendance, EventSharingDefaults])), envelope: false, strict: false },
+        }),
+        /** Replace an event's details with the shared template */
+        overwriteDefaultsPost: defineCall({
+          id: "POST /ext/events/event/sharing/?action=overwriteDefaults",
+          kind: "ext-action",
+          method: "POST",
+          path: "/ext/events/event/sharing/",
+          action: "overwriteDefaults",
+          source: {"request":"inferred","response":"unknown"},
+          params: p<undefined, undefined, { eventid: string; sectionid: string }>(),
           response: { data: lax(z.union([EventSharingStatus, EventSharingAttendance, EventSharingDefaults])), envelope: false, strict: false },
         }),
         /** Reject a shared event invite */
@@ -2994,7 +3051,7 @@ export const OsmApi = {
           path: "/ext/events/event/sharing/",
           action: "updateSettings",
           source: {"request":"inferred","response":"inferred"},
-          params: p<undefined, undefined, { sectionid?: string; eventid?: string }>(),
+          params: p<undefined, undefined, { sectionid?: string; eventid?: string; globalattendance?: string; limitleaders?: "on" | "false"; shareDownloads?: "on" | "false"; shareDetailsLockdown?: "on" | "false"; shareConfDateLockdown?: "on" | "false"; "f_{id}"?: "on" | "false" }>(),
           response: { data: lax(EventSharingResult), envelope: false, strict: false },
         }),
         /** View shared-event template defaults */
@@ -3237,15 +3294,27 @@ export const OsmApi = {
       params: p<undefined, undefined, undefined>(),
       response: { data: lax(z.array(FacilityType)), envelope: false, strict: false },
     }),
-    /** Search for a location */
-    locationSearch: defineCall({
+    /** Search for a location @deprecated not found in the web app's code as of 2026-12-01 (now sent as POST) */
+    locationSearchGet: defineCall({
       id: "GET /ext/facilities/?action=locationSearch",
       kind: "ext-action",
       method: "GET",
       path: "/ext/facilities/",
       action: "locationSearch",
       source: {"request":"inferred","response":"inferred"},
+      deprecated: "not found in the web app's code as of 2026-12-01 (now sent as POST)",
       params: p<undefined, { query?: string; multi?: "true"; viewbox?: string }, undefined>(),
+      response: { data: lax(FacilityLocationSearchResponse), envelope: true, strict: false },
+    }),
+    /** Search for a location */
+    locationSearchPost: defineCall({
+      id: "POST /ext/facilities/?action=locationSearch",
+      kind: "ext-action",
+      method: "POST",
+      path: "/ext/facilities/",
+      action: "locationSearch",
+      source: {"request":"inferred","response":"inferred"},
+      params: p<undefined, undefined, { query?: string; multi?: "true"; viewbox?: string }>(),
       response: { data: lax(FacilityLocationSearchResponse), envelope: true, strict: false },
     }),
   },
@@ -3497,11 +3566,23 @@ export const OsmApi = {
         params: p<undefined, { sectionid?: string }, { invoiceid?: string; archived?: "0" | "1" }>(),
         response: { data: lax(z.union([FinanceInvoiceAdded, FinanceStatusResponse, OkResponse, FinanceAttachmentManifest])), envelope: false, strict: false },
       }),
-      /** Finalise an invoice */
-      finaliseInvoice: defineCall({
+      /** Finalise an invoice @deprecated not found in the web app's code as of 2026-12-01 (now sent as POST) */
+      finaliseInvoiceGet: defineCall({
         id: "GET /ext/finances/invoices/?action=finaliseInvoice",
         kind: "ext-action",
         method: "GET",
+        path: "/ext/finances/invoices/",
+        action: "finaliseInvoice",
+        source: {"request":"inferred","response":"inferred"},
+        deprecated: "not found in the web app's code as of 2026-12-01 (now sent as POST)",
+        params: p<undefined, { sectionid?: string; invoiceid?: string }, undefined>(),
+        response: { data: lax(OkResponse), envelope: false, strict: false },
+      }),
+      /** Finalise an invoice */
+      finaliseInvoicePost: defineCall({
+        id: "POST /ext/finances/invoices/?action=finaliseInvoice",
+        kind: "ext-action",
+        method: "POST",
         path: "/ext/finances/invoices/",
         action: "finaliseInvoice",
         source: {"request":"inferred","response":"inferred"},
@@ -3680,11 +3761,23 @@ export const OsmApi = {
         params: p<undefined, undefined, { item_id?: string; stock_code?: string; name?: string; max_quantity?: string; cost?: string; "sections[0]"?: string }>(),
         response: { data: lax(FinanceStatusResponseData), envelope: true, strict: false },
       }),
-      /** Delete a draft order */
-      deleteFile: defineCall({
+      /** Delete a draft order @deprecated not found in the web app's code as of 2026-12-01 (now sent as POST) */
+      deleteFileGet: defineCall({
         id: "GET /ext/finances/nzg_shop/?action=deleteFile",
         kind: "ext-action",
         method: "GET",
+        path: "/ext/finances/nzg_shop/",
+        action: "deleteFile",
+        source: {"request":"inferred","response":"unknown"},
+        deprecated: "not found in the web app's code as of 2026-12-01 (now sent as POST)",
+        params: p<undefined, { date?: string }, undefined>(),
+        response: { data: lax(z.union([FinanceNzgItems, FinanceNzgOrderJob])), envelope: false, strict: false },
+      }),
+      /** Delete a draft order */
+      deleteFilePost: defineCall({
+        id: "POST /ext/finances/nzg_shop/?action=deleteFile",
+        kind: "ext-action",
+        method: "POST",
         path: "/ext/finances/nzg_shop/",
         action: "deleteFile",
         source: {"request":"inferred","response":"unknown"},
@@ -3713,11 +3806,23 @@ export const OsmApi = {
         params: p<undefined, { mode?: "draft" | "live"; date?: string }, undefined>(),
         response: { document: true, contentType: "application/octet-stream" },
       }),
-      /** Generate orders */
-      generateOrders: defineCall({
+      /** Generate orders @deprecated not found in the web app's code as of 2026-12-01 (now sent as POST) */
+      generateOrdersGet: defineCall({
         id: "GET /ext/finances/nzg_shop/?action=generateOrders",
         kind: "ext-action",
         method: "GET",
+        path: "/ext/finances/nzg_shop/",
+        action: "generateOrders",
+        source: {"request":"inferred","response":"inferred"},
+        deprecated: "not found in the web app's code as of 2026-12-01 (now sent as POST)",
+        params: p<undefined, { section_id?: string; mode?: "draft" | "live" }, undefined>(),
+        response: { data: lax(FinanceNzgOrderJobData), envelope: true, strict: false },
+      }),
+      /** Generate orders */
+      generateOrdersPost: defineCall({
+        id: "POST /ext/finances/nzg_shop/?action=generateOrders",
+        kind: "ext-action",
+        method: "POST",
         path: "/ext/finances/nzg_shop/",
         action: "generateOrders",
         source: {"request":"inferred","response":"inferred"},
@@ -4356,7 +4461,7 @@ export const OsmApi = {
         path: "/ext/generic/locks/",
         action: "obtain",
         source: {"request":"inferred","response":"inferred"},
-        params: p<undefined, undefined, { section_id?: string; item?: string; duration?: number; type?: "read" | "write"; read_allowed?: boolean; write_allowed?: boolean }>(),
+        params: p<undefined, undefined, { section_id?: string; item?: string; duration?: number; type?: "read" | "write"; read_allowed?: boolean; write_allowed?: boolean; lock_id?: number; lease?: boolean; strict?: boolean }>(),
         response: { data: lax(GenericLockResponse), envelope: true, strict: false },
       }),
     },
@@ -4647,7 +4752,7 @@ export const OsmApi = {
           path: "/ext/members/contact/actions/",
           action: "exportMemberCampFields",
           source: {"request":"inferred","response":"inferred"},
-          params: p<undefined, { section_id: string; members: string; fields: string }, undefined>(),
+          params: p<undefined, { section_id: string; selection?: string; members?: string; fields?: string }, undefined>(),
           response: { document: true },
         }),
         import: {
@@ -5025,15 +5130,27 @@ export const OsmApi = {
         params: p<undefined, { sectionid: string; extraid?: string; archived?: string }, undefined>(),
         response: { data: lax(OkResponse), envelope: false, strict: false },
       }),
-      /** Show or hide a flexi-record in the menu */
-      changeMenuVisibility: defineCall({
+      /** Show or hide a flexi-record in the menu @deprecated not found in the web app's code as of 2026-12-01; now sent as POST */
+      changeMenuVisibilityGet: defineCall({
         id: "GET /ext/members/flexirecords/?action=changeMenuVisibility",
         kind: "ext-action",
         method: "GET",
         path: "/ext/members/flexirecords/",
         action: "changeMenuVisibility",
         source: {"request":"inferred","response":"inferred"},
+        deprecated: "not found in the web app's code as of 2026-12-01; now sent as POST",
         params: p<undefined, { sectionid: string; extraid?: string; visible?: "true" | "false"; name?: string }, undefined>(),
+        response: { data: lax(FlexiRecordConfig), envelope: false, strict: false },
+      }),
+      /** Show or hide a flexi-record in the menu */
+      changeMenuVisibilityPost: defineCall({
+        id: "POST /ext/members/flexirecords/?action=changeMenuVisibility",
+        kind: "ext-action",
+        method: "POST",
+        path: "/ext/members/flexirecords/",
+        action: "changeMenuVisibility",
+        source: {"request":"inferred","response":"inferred"},
+        params: p<undefined, undefined, { sectionid: string; extraid?: string; visible?: "true" | "false"; name?: string }>(),
         response: { data: lax(FlexiRecordConfig), envelope: false, strict: false },
       }),
       /** Delete a flexi-record column */
@@ -5798,7 +5915,7 @@ export const OsmApi = {
         response: { data: lax(MyMemberUpdateParentRotaResponse), envelope: false, strict: false },
       }),
     },
-    /** Get the parent portal account's details */
+    /** Get the parent portal account's details @deprecated not found in the web app's code as of 2026-12-01 */
     getDetails: defineCall({
       id: "POST /ext/mymember/?action=getDetails",
       kind: "ext-action",
@@ -5806,6 +5923,7 @@ export const OsmApi = {
       path: "/ext/mymember/",
       action: "getDetails",
       source: {"request":"inferred","response":"inferred"},
+      deprecated: "not found in the web app's code as of 2026-12-01",
       params: p<undefined, undefined, { member_id?: string; section_id?: string }>(),
       response: { data: lax(MyMemberEnvelope), envelope: false, strict: false },
     }),
@@ -6325,15 +6443,27 @@ export const OsmApi = {
         params: p<undefined, { sectionid?: string; section?: string }, { tags?: string }>(),
         response: { data: lax(ProgrammeActivitySearchResults), envelope: false, strict: false },
       }),
-      /** Search activities by text */
-      searchByText: defineCall({
+      /** Search activities by text @deprecated not found in the web app's code as of 2026-12-01; now sent as POST */
+      searchByTextGet: defineCall({
         id: "GET /ext/programme/activities/?action=searchByText",
         kind: "ext-action",
         method: "GET",
         path: "/ext/programme/activities/",
         action: "searchByText",
         source: {"request":"inferred","response":"inferred"},
+        deprecated: "not found in the web app's code as of 2026-12-01; now sent as POST",
         params: p<undefined, { q?: string; section?: string; section_id?: string }, undefined>(),
+        response: { data: lax(ProgrammeActivitySearchResults), envelope: false, strict: false },
+      }),
+      /** Search activities by text */
+      searchByTextPost: defineCall({
+        id: "POST /ext/programme/activities/?action=searchByText",
+        kind: "ext-action",
+        method: "POST",
+        path: "/ext/programme/activities/",
+        action: "searchByText",
+        source: {"request":"inferred","response":"inferred"},
+        params: p<undefined, undefined, { q: string; section_id?: string; section?: string }>(),
         response: { data: lax(ProgrammeActivitySearchResults), envelope: false, strict: false },
       }),
     },
@@ -6501,7 +6631,7 @@ export const OsmApi = {
       path: "/ext/programme/",
       action: "printProgramme",
       source: {"request":"inferred","response":"inferred"},
-      params: p<undefined, { sectionid?: string; eveningid?: string; risks?: string }, undefined>(),
+      params: p<undefined, { sectionid?: string; eveningid?: string; risks?: string; activities?: string }, undefined>(),
       response: { document: true },
     }),
     /** Clear the parent rota for a date */
@@ -6571,15 +6701,27 @@ export const OsmApi = {
         params: p<undefined, { sectionid: string }, undefined>(),
         response: { data: lax(ProgrammeShareAcceptResult), envelope: false, strict: false },
       }),
-      /** Share a term's programme with another section */
-      share: defineCall({
+      /** Share a term's programme with another section @deprecated not found in the web app's code as of 2026-12-01; now sent as POST */
+      shareGet: defineCall({
         id: "GET /ext/programme/share/?action=share",
         kind: "ext-action",
         method: "GET",
         path: "/ext/programme/share/",
         action: "share",
         source: {"request":"inferred","response":"inferred"},
+        deprecated: "not found in the web app's code as of 2026-12-01; now sent as POST",
         params: p<undefined, { sectionid: string; termid?: string; target?: string }, undefined>(),
+        response: { data: lax(ProgrammeShareResult), envelope: false, strict: false },
+      }),
+      /** Share a term's programme with another section */
+      sharePost: defineCall({
+        id: "POST /ext/programme/share/?action=share",
+        kind: "ext-action",
+        method: "POST",
+        path: "/ext/programme/share/",
+        action: "share",
+        source: {"request":"inferred","response":"inferred"},
+        params: p<undefined, undefined, { sectionid: string; termid?: string; target?: string }>(),
         response: { data: lax(ProgrammeShareResult), envelope: false, strict: false },
       }),
     },
@@ -7933,7 +8075,7 @@ export const OsmApi = {
         response: { data: lax(z.array(php(z.record(z.string(), z.unknown())))), envelope: false, strict: false },
       }),
       /** List delivery rows for one email */
-      getDeliveryReportRows: defineCall({
+      getDeliveryReportRowsGet: defineCall({
         id: "GET /ext/settings/emails/?action=getDeliveryReportRows",
         kind: "ext-action",
         method: "GET",
@@ -7941,6 +8083,17 @@ export const OsmApi = {
         action: "getDeliveryReportRows",
         source: {"request":"inferred","response":"inferred"},
         params: p<undefined, { section_id?: string; email_id?: string; only_errors?: string; query?: string }, undefined>(),
+        response: { data: lax(SettingsEmailDeliveryRowsResponse), envelope: false, strict: false },
+      }),
+      /** Search delivery rows for one email */
+      getDeliveryReportRowsPost: defineCall({
+        id: "POST /ext/settings/emails/?action=getDeliveryReportRows",
+        kind: "ext-action",
+        method: "POST",
+        path: "/ext/settings/emails/",
+        action: "getDeliveryReportRows",
+        source: {"request":"inferred","response":"inferred"},
+        params: p<undefined, undefined, { section_id: string; email_id: string; query: string }>(),
         response: { data: lax(SettingsEmailDeliveryRowsResponse), envelope: false, strict: false },
       }),
       /** View a sent email */
@@ -8541,8 +8694,86 @@ export const OsmApi = {
           },
         },
       },
+      insights: {
+        $sectionId: {
+          conversations: {
+            /** List AI insights conversations */
+            get: defineCall({
+              id: "GET /v3/ai/insights/{sectionId}/conversations",
+              kind: "v3-route",
+              method: "GET",
+              path: "/v3/ai/insights/{sectionId}/conversations",
+              source: {"request":"inferred","response":"inferred"},
+              params: p<{ sectionId: string }, undefined, undefined>(),
+              response: { data: lax(AiInsightsConversationList), envelope: true, strict: false },
+            }),
+            /** Start an AI insights conversation */
+            post: defineCall({
+              id: "POST /v3/ai/insights/{sectionId}/conversations",
+              kind: "v3-route",
+              method: "POST",
+              path: "/v3/ai/insights/{sectionId}/conversations",
+              source: {"request":"inferred","response":"inferred"},
+              params: p<{ sectionId: string }, undefined, undefined>(),
+              response: { data: lax(AiInsightsConversationChange), envelope: true, strict: false },
+            }),
+            $conversationId: {
+              delete: {
+                /** Delete an AI insights conversation */
+                post: defineCall({
+                  id: "POST /v3/ai/insights/{sectionId}/conversations/{conversationId}/delete",
+                  kind: "v3-route",
+                  method: "POST",
+                  path: "/v3/ai/insights/{sectionId}/conversations/{conversationId}/delete",
+                  source: {"request":"inferred","response":"inferred"},
+                  params: p<{ sectionId: string; conversationId: string }, undefined, undefined>(),
+                  response: { data: lax(AiInsightsConversationChange), envelope: true, strict: false },
+                }),
+              },
+            },
+          },
+          people: {
+            /** List people that can be mentioned in an AI insights question */
+            get: defineCall({
+              id: "GET /v3/ai/insights/{sectionId}/people",
+              kind: "v3-route",
+              method: "GET",
+              path: "/v3/ai/insights/{sectionId}/people",
+              source: {"request":"inferred","response":"inferred"},
+              params: p<{ sectionId: string }, undefined, undefined>(),
+              response: { data: lax(AiInsightsPeople), envelope: true, strict: false },
+            }),
+          },
+          suggestions: {
+            /** Record a starter suggestion being shown or used */
+            post: defineCall({
+              id: "POST /v3/ai/insights/{sectionId}/suggestions",
+              kind: "v3-route",
+              method: "POST",
+              path: "/v3/ai/insights/{sectionId}/suggestions",
+              source: {"request":"inferred","response":"unknown"},
+              params: p<{ sectionId: string }, undefined, { key: string; event: "shown" | "used" }>(),
+              response: { data: lax(z.unknown()), envelope: true, strict: false },
+            }),
+          },
+        },
+      },
     },
     badges: {
+      forecast: {
+        $sectionId: {
+          /** Forecast which badges members will complete */
+          get: defineCall({
+            id: "GET /v3/badges/forecast/{sectionId}",
+            kind: "v3-route",
+            method: "GET",
+            path: "/v3/badges/forecast/{sectionId}",
+            source: {"request":"inferred","response":"inferred"},
+            params: p<{ sectionId: string }, { attendance_threshold?: string; term_id?: string }, undefined>(),
+            response: { data: lax(BadgeForecastResponse), envelope: true, strict: false },
+          }),
+        },
+      },
       records: {
         ai_image: {
           apply: {
@@ -10389,6 +10620,20 @@ export const OsmApi = {
         },
       },
     },
+    compliance: {
+      $sectionId: {
+        /** List the section's compliance forms */
+        get: defineCall({
+          id: "GET /v3/compliance/{sectionId}",
+          kind: "v3-route",
+          method: "GET",
+          path: "/v3/compliance/{sectionId}",
+          source: {"request":"inferred","response":"inferred"},
+          params: p<{ sectionId: string }, undefined, undefined>(),
+          response: { data: lax(ComplianceFormList), envelope: true, strict: false },
+        }),
+      },
+    },
     dashboard: {
       whatsnew: {
         close: {
@@ -10654,6 +10899,18 @@ export const OsmApi = {
                 kind: "v3-route",
                 method: "GET",
                 path: "/v3/events/event/{event_id}/download/plan",
+                source: {"request":"inferred","response":"inferred"},
+                params: p<{ event_id: string }, undefined, undefined>(),
+                response: { data: lax(z.unknown()), envelope: true, strict: false },
+              }),
+            },
+            site_safety_plan: {
+              /** Download the site safety plan */
+              get: defineCall({
+                id: "GET /v3/events/event/{event_id}/download/site_safety_plan",
+                kind: "v3-route",
+                method: "GET",
+                path: "/v3/events/event/{event_id}/download/site_safety_plan",
                 source: {"request":"inferred","response":"inferred"},
                 params: p<{ event_id: string }, undefined, undefined>(),
                 response: { data: lax(z.unknown()), envelope: true, strict: false },
@@ -10931,6 +11188,18 @@ export const OsmApi = {
             }),
           },
           sharing: {
+            payments: {
+              /** Get online payment totals for a shared event */
+              get: defineCall({
+                id: "GET /v3/events/event/{event_id}/sharing/payments",
+                kind: "v3-route",
+                method: "GET",
+                path: "/v3/events/event/{event_id}/sharing/payments",
+                source: {"request":"inferred","response":"inferred"},
+                params: p<{ event_id: string }, undefined, undefined>(),
+                response: { data: lax(php(z.looseObject({ available: lax(z.boolean()), sections: lax(php(z.record(z.string(), lax(z.string())))), totals: lax(php(z.record(z.string(), lax(php(z.record(z.string(), lax(z.number()))))))), members: lax(php(z.record(z.string(), lax(php(z.record(z.string(), lax(php(z.record(z.string(), lax(z.number())))))))))) }))), envelope: true, strict: false },
+              }),
+            },
             /** Save sharing preferences for a received shared event */
             post: defineCall({
               id: "POST /v3/events/event/{event_id}/sharing",
@@ -10940,6 +11209,28 @@ export const OsmApi = {
               source: {"request":"inferred","response":"inferred"},
               params: p<{ event_id: string }, undefined, { emailable?: "true" | "false"; personal_details_downloadable?: "true" | "false" }>(),
               response: { data: lax(EventPayloadData), envelope: true, strict: false },
+            }),
+          },
+          site_safety_plan: {
+            /** Get the site safety plan answers */
+            get: defineCall({
+              id: "GET /v3/events/event/{event_id}/site_safety_plan",
+              kind: "v3-route",
+              method: "GET",
+              path: "/v3/events/event/{event_id}/site_safety_plan",
+              source: {"request":"inferred","response":"inferred"},
+              params: p<{ event_id: string }, undefined, undefined>(),
+              response: { data: lax(php(z.record(z.string(), lax(z.string())))), envelope: true, strict: false },
+            }),
+            /** Save one site safety plan answer */
+            post: defineCall({
+              id: "POST /v3/events/event/{event_id}/site_safety_plan",
+              kind: "v3-route",
+              method: "POST",
+              path: "/v3/events/event/{event_id}/site_safety_plan",
+              source: {"request":"inferred","response":"inferred"},
+              params: p<{ event_id: string }, undefined, { varname: string; value: string }>(),
+              response: { data: lax(php(z.record(z.string(), lax(z.string())))), envelope: true, strict: false },
             }),
           },
           summary: {
@@ -12128,6 +12419,320 @@ export const OsmApi = {
           },
         },
       },
+      shop: {
+        $sectionId: {
+          /** Shop items and settings */
+          get: defineCall({
+            id: "GET /v3/finances/shop/{sectionId}",
+            kind: "v3-route",
+            method: "GET",
+            path: "/v3/finances/shop/{sectionId}",
+            source: {"request":"inferred","response":"inferred"},
+            params: p<{ sectionId: string }, { include_archived?: "true" }, undefined>(),
+            response: { data: lax(FinanceShopItems), envelope: true, strict: false },
+          }),
+          items: {
+            /** Create a shop item or ticket */
+            post: defineCall({
+              id: "POST /v3/finances/shop/{sectionId}/items",
+              kind: "v3-route",
+              method: "POST",
+              path: "/v3/finances/shop/{sectionId}/items",
+              source: {"request":"inferred","response":"inferred"},
+              params: p<{ sectionId: string }, undefined, { name: string; description?: string; price?: string; type?: "item" | "ticket"; purchase_deadline?: string; delivery_collect?: "true" | "false"; delivery_ship?: "true" | "false"; shipping_fee?: string; visible?: "true" | "false"; "questions[<n>][prompt]"?: string; "questions[<n>][required]"?: "true" | "false"; "variants[<n>][variant_id]"?: string; "variants[<n>][label]"?: string; "variants[<n>][options][<name>]"?: string; "variants[<n>][price]"?: string; "variants[<n>][stock]"?: string; "variants[<n>][stock_was]"?: string }>(),
+              response: { data: lax(php(z.looseObject({ item: lax(FinanceShopItem) }))), envelope: true, strict: false },
+            }),
+            $itemId: {
+              attendees: {
+                /** Ticket holders for a ticket item */
+                get: defineCall({
+                  id: "GET /v3/finances/shop/{sectionId}/items/{itemId}/attendees",
+                  kind: "v3-route",
+                  method: "GET",
+                  path: "/v3/finances/shop/{sectionId}/items/{itemId}/attendees",
+                  source: {"request":"inferred","response":"inferred"},
+                  params: p<{ sectionId: string; itemId: string }, { page?: string; format?: "csv" }, undefined>(),
+                  response: { data: lax(php(z.looseObject({ attendees: lax(z.array(php(z.looseObject({ member: lax(php(z.record(z.string(), z.unknown()))), quantity: lax(z.number()), variant_label: lax(z.string()), payment_status: lax(z.string()), section_name: lax(z.string()), answers: lax(z.array(php(z.record(z.string(), z.unknown())))) })))) }))), envelope: true, strict: false },
+                }),
+              },
+              delete: {
+                /** Archive a shop item */
+                post: defineCall({
+                  id: "POST /v3/finances/shop/{sectionId}/items/{itemId}/delete",
+                  kind: "v3-route",
+                  method: "POST",
+                  path: "/v3/finances/shop/{sectionId}/items/{itemId}/delete",
+                  source: {"request":"inferred","response":"inferred"},
+                  params: p<{ sectionId: string; itemId: string }, undefined, undefined>(),
+                  response: { data: lax(z.unknown()), envelope: true, strict: false },
+                }),
+              },
+              duplicate: {
+                /** Duplicate a shop item */
+                post: defineCall({
+                  id: "POST /v3/finances/shop/{sectionId}/items/{itemId}/duplicate",
+                  kind: "v3-route",
+                  method: "POST",
+                  path: "/v3/finances/shop/{sectionId}/items/{itemId}/duplicate",
+                  source: {"request":"inferred","response":"inferred"},
+                  params: p<{ sectionId: string; itemId: string }, undefined, undefined>(),
+                  response: { data: lax(php(z.looseObject({ item_id: z.unknown().optional() }))), envelope: true, strict: false },
+                }),
+              },
+              orders: {
+                download: {
+                  /** Download an item's orders */
+                  get: defineCall({
+                    id: "GET /v3/finances/shop/{sectionId}/items/{itemId}/orders/download",
+                    kind: "v3-route",
+                    method: "GET",
+                    path: "/v3/finances/shop/{sectionId}/items/{itemId}/orders/download",
+                    source: {"request":"inferred","response":"inferred"},
+                    params: p<{ sectionId: string; itemId: string }, { start: string; end: string }, undefined>(),
+                    response: { data: lax(z.unknown()), envelope: true, strict: false },
+                  }),
+                },
+              },
+              permanentDelete: {
+                /** Permanently delete a shop item */
+                post: defineCall({
+                  id: "POST /v3/finances/shop/{sectionId}/items/{itemId}/permanent-delete",
+                  kind: "v3-route",
+                  method: "POST",
+                  path: "/v3/finances/shop/{sectionId}/items/{itemId}/permanent-delete",
+                  source: {"request":"inferred","response":"inferred"},
+                  params: p<{ sectionId: string; itemId: string }, undefined, undefined>(),
+                  response: { data: lax(z.unknown()), envelope: true, strict: false },
+                }),
+              },
+              /** Update a shop item or ticket */
+              post: defineCall({
+                id: "POST /v3/finances/shop/{sectionId}/items/{itemId}",
+                kind: "v3-route",
+                method: "POST",
+                path: "/v3/finances/shop/{sectionId}/items/{itemId}",
+                source: {"request":"inferred","response":"inferred"},
+                params: p<{ sectionId: string; itemId: string }, undefined, { name: string; description?: string; price?: string; purchase_deadline?: string; delivery_collect?: "true" | "false"; delivery_ship?: "true" | "false"; shipping_fee?: string; visible?: "true" | "false"; "questions[<n>][prompt]"?: string; "questions[<n>][required]"?: "true" | "false"; "variants[<n>][variant_id]"?: string; "variants[<n>][label]"?: string; "variants[<n>][options][<name>]"?: string; "variants[<n>][price]"?: string; "variants[<n>][stock]"?: string; "variants[<n>][stock_was]"?: string }>(),
+                response: { data: lax(php(z.looseObject({ item: lax(FinanceShopItem) }))), envelope: true, strict: false },
+              }),
+              restore: {
+                /** Restore an archived shop item */
+                post: defineCall({
+                  id: "POST /v3/finances/shop/{sectionId}/items/{itemId}/restore",
+                  kind: "v3-route",
+                  method: "POST",
+                  path: "/v3/finances/shop/{sectionId}/items/{itemId}/restore",
+                  source: {"request":"inferred","response":"inferred"},
+                  params: p<{ sectionId: string; itemId: string }, undefined, undefined>(),
+                  response: { data: lax(z.unknown()), envelope: true, strict: false },
+                }),
+              },
+              sharing: {
+                /** Sections an item can be shared with */
+                get: defineCall({
+                  id: "GET /v3/finances/shop/{sectionId}/items/{itemId}/sharing",
+                  kind: "v3-route",
+                  method: "GET",
+                  path: "/v3/finances/shop/{sectionId}/items/{itemId}/sharing",
+                  source: {"request":"inferred","response":"inferred"},
+                  params: p<{ sectionId: string; itemId: string }, undefined, undefined>(),
+                  response: { data: lax(php(z.looseObject({ eligible: lax(z.array(php(z.looseObject({ section_id: z.unknown().optional(), name: lax(z.string()), shared: lax(z.boolean()) })))), ineligible: lax(z.array(php(z.record(z.string(), z.unknown())))), locked: lax(z.array(php(z.record(z.string(), z.unknown())))), owner: lax(php(z.record(z.string(), z.unknown())).nullable()) }))), envelope: true, strict: false },
+                }),
+                /** Set the sections an item is shared with */
+                post: defineCall({
+                  id: "POST /v3/finances/shop/{sectionId}/items/{itemId}/sharing",
+                  kind: "v3-route",
+                  method: "POST",
+                  path: "/v3/finances/shop/{sectionId}/items/{itemId}/sharing",
+                  source: {"request":"inferred","response":"inferred"},
+                  params: p<{ sectionId: string; itemId: string }, undefined, { "section_ids[<n>]"?: string; section_ids?: string }>(),
+                  response: { data: lax(z.unknown()), envelope: true, strict: false },
+                }),
+              },
+              unshare: {
+                /** Stop sharing a shop item with other sections */
+                post: defineCall({
+                  id: "POST /v3/finances/shop/{sectionId}/items/{itemId}/unshare",
+                  kind: "v3-route",
+                  method: "POST",
+                  path: "/v3/finances/shop/{sectionId}/items/{itemId}/unshare",
+                  source: {"request":"inferred","response":"inferred"},
+                  params: p<{ sectionId: string; itemId: string }, undefined, undefined>(),
+                  response: { data: lax(z.unknown()), envelope: true, strict: false },
+                }),
+              },
+            },
+          },
+          orders: {
+            bulkCancel: {
+              /** Cancel several orders */
+              post: defineCall({
+                id: "POST /v3/finances/shop/{sectionId}/orders/bulk-cancel",
+                kind: "v3-route",
+                method: "POST",
+                path: "/v3/finances/shop/{sectionId}/orders/bulk-cancel",
+                source: {"request":"inferred","response":"inferred"},
+                params: p<{ sectionId: string }, undefined, { "order_ids[<n>]"?: string }>(),
+                response: { data: lax(php(z.looseObject({ cancelled: lax(z.number()), skipped: lax(z.number()), blocked: lax(z.number()) }))), envelope: true, strict: false },
+              }),
+            },
+            bulkFulfil: {
+              /** Fulfil several orders */
+              post: defineCall({
+                id: "POST /v3/finances/shop/{sectionId}/orders/bulk-fulfil",
+                kind: "v3-route",
+                method: "POST",
+                path: "/v3/finances/shop/{sectionId}/orders/bulk-fulfil",
+                source: {"request":"inferred","response":"inferred"},
+                params: p<{ sectionId: string }, undefined, { "order_ids[<n>]"?: string }>(),
+                response: { data: lax(php(z.looseObject({ fulfilled: lax(z.number()), skipped: lax(z.number()) }))), envelope: true, strict: false },
+              }),
+            },
+            export: {
+              /** Download the orders list */
+              get: defineCall({
+                id: "GET /v3/finances/shop/{sectionId}/orders/export",
+                kind: "v3-route",
+                method: "GET",
+                path: "/v3/finances/shop/{sectionId}/orders/export",
+                source: {"request":"inferred","response":"inferred"},
+                params: p<{ sectionId: string }, { view?: "needs_action" | "awaiting_payment" | "completed" | "all"; search?: string; "statuses[]"?: string }, undefined>(),
+                response: { data: lax(z.unknown()), envelope: true, strict: false },
+              }),
+            },
+            /** List orders */
+            get: defineCall({
+              id: "GET /v3/finances/shop/{sectionId}/orders",
+              kind: "v3-route",
+              method: "GET",
+              path: "/v3/finances/shop/{sectionId}/orders",
+              source: {"request":"inferred","response":"inferred"},
+              params: p<{ sectionId: string }, { view?: "needs_action" | "awaiting_payment" | "completed" | "all"; search?: string; "statuses[]"?: string; sort?: "date" | "member" | "total" | "status"; direction?: "asc" | "desc"; page?: string; page_size?: string }, undefined>(),
+              response: { data: lax(php(z.looseObject({ orders: lax(z.array(FinanceShopOrder)) }))), envelope: true, strict: false },
+            }),
+            $orderId: {
+              cancel: {
+                /** Cancel an order */
+                post: defineCall({
+                  id: "POST /v3/finances/shop/{sectionId}/orders/{orderId}/cancel",
+                  kind: "v3-route",
+                  method: "POST",
+                  path: "/v3/finances/shop/{sectionId}/orders/{orderId}/cancel",
+                  source: {"request":"inferred","response":"inferred"},
+                  params: p<{ sectionId: string; orderId: string }, undefined, { restock?: "true" | "false" }>(),
+                  response: { data: lax(php(z.looseObject({ order: lax(FinanceShopOrder), refund_started: lax(z.boolean()), needs_refund: lax(z.boolean()), refund: z.unknown().optional(), refund_error: lax(z.string().nullable()) }))), envelope: true, strict: false },
+                }),
+              },
+              edit: {
+                /** Edit an order's lines and delivery address */
+                post: defineCall({
+                  id: "POST /v3/finances/shop/{sectionId}/orders/{orderId}/edit",
+                  kind: "v3-route",
+                  method: "POST",
+                  path: "/v3/finances/shop/{sectionId}/orders/{orderId}/edit",
+                  source: {"request":"inferred","response":"inferred"},
+                  params: p<{ sectionId: string; orderId: string }, undefined, { "lines[<n>][line_id]"?: string; "lines[<n>][quantity]"?: string; "lines[<n>][answers][<m>][question_id]"?: string; "lines[<n>][answers][<m>][answer]"?: string; "shipping[name]"?: string; "shipping[address1]"?: string; "shipping[address2]"?: string; "shipping[address3]"?: string; "shipping[address4]"?: string; "shipping[postcode]"?: string }>(),
+                  response: { data: lax(FinanceShopOrderData), envelope: true, strict: false },
+                }),
+              },
+              fulfil: {
+                /** Mark an order fulfilled */
+                post: defineCall({
+                  id: "POST /v3/finances/shop/{sectionId}/orders/{orderId}/fulfil",
+                  kind: "v3-route",
+                  method: "POST",
+                  path: "/v3/finances/shop/{sectionId}/orders/{orderId}/fulfil",
+                  source: {"request":"inferred","response":"inferred"},
+                  params: p<{ sectionId: string; orderId: string }, undefined, undefined>(),
+                  response: { data: lax(z.unknown()), envelope: true, strict: false },
+                }),
+              },
+              /** Get an order */
+              get: defineCall({
+                id: "GET /v3/finances/shop/{sectionId}/orders/{orderId}",
+                kind: "v3-route",
+                method: "GET",
+                path: "/v3/finances/shop/{sectionId}/orders/{orderId}",
+                source: {"request":"inferred","response":"inferred"},
+                params: p<{ sectionId: string; orderId: string }, undefined, undefined>(),
+                response: { data: lax(FinanceShopOrderData), envelope: true, strict: false },
+              }),
+              markPaid: {
+                /** Record an order as paid */
+                post: defineCall({
+                  id: "POST /v3/finances/shop/{sectionId}/orders/{orderId}/mark-paid",
+                  kind: "v3-route",
+                  method: "POST",
+                  path: "/v3/finances/shop/{sectionId}/orders/{orderId}/mark-paid",
+                  source: {"request":"inferred","response":"inferred"},
+                  params: p<{ sectionId: string; orderId: string }, undefined, undefined>(),
+                  response: { data: lax(z.unknown()), envelope: true, strict: false },
+                }),
+              },
+              paymentNotRequired: {
+                /** Waive payment for an order */
+                post: defineCall({
+                  id: "POST /v3/finances/shop/{sectionId}/orders/{orderId}/payment-not-required",
+                  kind: "v3-route",
+                  method: "POST",
+                  path: "/v3/finances/shop/{sectionId}/orders/{orderId}/payment-not-required",
+                  source: {"request":"inferred","response":"inferred"},
+                  params: p<{ sectionId: string; orderId: string }, undefined, undefined>(),
+                  response: { data: lax(FinanceShopOrderData), envelope: true, strict: false },
+                }),
+              },
+              refund: {
+                /** Refund an order */
+                post: defineCall({
+                  id: "POST /v3/finances/shop/{sectionId}/orders/{orderId}/refund",
+                  kind: "v3-route",
+                  method: "POST",
+                  path: "/v3/finances/shop/{sectionId}/orders/{orderId}/refund",
+                  source: {"request":"inferred","response":"inferred"},
+                  params: p<{ sectionId: string; orderId: string }, undefined, undefined>(),
+                  response: { data: lax(FinanceShopOrderData), envelope: true, strict: false },
+                }),
+              },
+              unfulfil: {
+                /** Mark an order not fulfilled */
+                post: defineCall({
+                  id: "POST /v3/finances/shop/{sectionId}/orders/{orderId}/unfulfil",
+                  kind: "v3-route",
+                  method: "POST",
+                  path: "/v3/finances/shop/{sectionId}/orders/{orderId}/unfulfil",
+                  source: {"request":"inferred","response":"inferred"},
+                  params: p<{ sectionId: string; orderId: string }, undefined, undefined>(),
+                  response: { data: lax(FinanceShopOrderData), envelope: true, strict: false },
+                }),
+              },
+            },
+          },
+          pickingList: {
+            /** Items to pick for open orders */
+            get: defineCall({
+              id: "GET /v3/finances/shop/{sectionId}/picking-list",
+              kind: "v3-route",
+              method: "GET",
+              path: "/v3/finances/shop/{sectionId}/picking-list",
+              source: {"request":"inferred","response":"inferred"},
+              params: p<{ sectionId: string }, { format?: "csv" }, undefined>(),
+              response: { data: lax(php(z.looseObject({ rows: lax(z.array(php(z.looseObject({ section_id: z.unknown().optional(), section_name: lax(z.string()), item_id: z.unknown().optional(), item_name: lax(z.string()), variant_label: lax(z.string()), delivery_method: lax(z.string()), quantity: lax(z.number()), orders: lax(z.array(php(z.record(z.string(), z.unknown())))) })))) }))), envelope: true, strict: false },
+            }),
+          },
+          settings: {
+            /** Save the shop settings */
+            post: defineCall({
+              id: "POST /v3/finances/shop/{sectionId}/settings",
+              kind: "v3-route",
+              method: "POST",
+              path: "/v3/finances/shop/{sectionId}/settings",
+              source: {"request":"inferred","response":"inferred"},
+              params: p<{ sectionId: string }, undefined, { account_id: string; enabled?: "true" | "false"; notify_new_orders?: "true" | "false"; auto_cancel_unpaid_days?: string }>(),
+              response: { data: lax(z.unknown()), envelope: true, strict: false },
+            }),
+          },
+        },
+      },
     },
     forms: {
       $formId: {
@@ -12138,7 +12743,7 @@ export const OsmApi = {
           method: "GET",
           path: "/v3/forms/{formId}",
           source: {"request":"observed","response":"observed","observedOn":{"request":"2026-10-07","response":"2026-10-07"}},
-          params: p<{ formId: string }, { section_id: string; section_ids?: string; state?: string; hierarchy?: "true" | "false"; page?: number; per_page?: number; after?: string }, undefined>(),
+          params: p<{ formId: string }, { section_id: string; section_ids?: string; state?: string; hierarchy?: "true" | "false"; page?: number; per_page?: number; family?: "1"; after?: string }, undefined>(),
           response: { data: FormCompletionListStrict, envelope: true, strict: true },
         }),
         /** Start a form completion */
@@ -12188,6 +12793,18 @@ export const OsmApi = {
               response: { document: true },
             }),
           },
+          duplicate: {
+            /** Duplicate a form completion */
+            post: defineCall({
+              id: "POST /v3/forms/{formId}/{completionId}/duplicate",
+              kind: "v3-route",
+              method: "POST",
+              path: "/v3/forms/{formId}/{completionId}/duplicate",
+              source: {"request":"inferred","response":"inferred"},
+              params: p<{ formId: string; completionId: string }, undefined, { section_id: string; title: string }>(),
+              response: { data: lax(FormDuplicateResponse), envelope: true, strict: false },
+            }),
+          },
           /** Get a form completion */
           get: defineCall({
             id: "GET /v3/forms/{formId}/{completionId}",
@@ -12198,6 +12815,44 @@ export const OsmApi = {
             params: p<{ formId: string; completionId: string }, { section_id: string }, undefined>(),
             response: { data: FormCompletionResponseStrict, envelope: true, strict: true },
           }),
+          items: {
+            $fieldKey: {
+              $itemKey: {
+                delete: {
+                  /** Delete one row of a form completion's table field */
+                  post: defineCall({
+                    id: "POST /v3/forms/{formId}/{completionId}/items/{fieldKey}/{itemKey}/delete",
+                    kind: "v3-route",
+                    method: "POST",
+                    path: "/v3/forms/{formId}/{completionId}/items/{fieldKey}/{itemKey}/delete",
+                    source: {"request":"inferred","response":"unknown"},
+                    params: p<{ formId: string; completionId: string; fieldKey: string; itemKey: string }, undefined, { section_id: string }>(),
+                    response: { data: lax(z.unknown()), envelope: true, strict: false },
+                  }),
+                },
+                /** Get one row of a form completion's table field */
+                get: defineCall({
+                  id: "GET /v3/forms/{formId}/{completionId}/items/{fieldKey}/{itemKey}",
+                  kind: "v3-route",
+                  method: "GET",
+                  path: "/v3/forms/{formId}/{completionId}/items/{fieldKey}/{itemKey}",
+                  source: {"request":"inferred","response":"inferred"},
+                  params: p<{ formId: string; completionId: string; fieldKey: string; itemKey: string }, { section_id: string }, undefined>(),
+                  response: { data: lax(FormItemResponse), envelope: true, strict: false },
+                }),
+                /** Save one row of a form completion's table field */
+                post: defineCall({
+                  id: "POST /v3/forms/{formId}/{completionId}/items/{fieldKey}/{itemKey}",
+                  kind: "v3-route",
+                  method: "POST",
+                  path: "/v3/forms/{formId}/{completionId}/items/{fieldKey}/{itemKey}",
+                  source: {"request":"inferred","response":"inferred"},
+                  params: p<{ formId: string; completionId: string; fieldKey: string; itemKey: string }, undefined, { section_id: string; values: Record<string, unknown> }>(),
+                  response: { data: lax(FormItemResponse), envelope: true, strict: false },
+                }),
+              },
+            },
+          },
           /** Save one field of a form completion */
           post: defineCall({
             id: "POST /v3/forms/{formId}/{completionId}",
@@ -12251,14 +12906,25 @@ export const OsmApi = {
             response: { data: lax(GenericSearchResponse), envelope: true, strict: false },
           }),
           remote: {
-            /** Run remote search */
+            /** Run remote search @deprecated not found in the web app's code as of 2026-12-01; now sent as POST */
             get: defineCall({
               id: "GET /v3/generic/search/{sectionId}/remote",
               kind: "v3-route",
               method: "GET",
               path: "/v3/generic/search/{sectionId}/remote",
               source: {"request":"inferred","response":"inferred"},
+              deprecated: "not found in the web app's code as of 2026-12-01; now sent as POST",
               params: p<{ sectionId: string }, { q: string; term_id: string }, undefined>(),
+              response: { data: lax(GenericRemoteSearchResponse), envelope: true, strict: false },
+            }),
+            /** Run remote search */
+            post: defineCall({
+              id: "POST /v3/generic/search/{sectionId}/remote",
+              kind: "v3-route",
+              method: "POST",
+              path: "/v3/generic/search/{sectionId}/remote",
+              source: {"request":"inferred","response":"inferred"},
+              params: p<{ sectionId: string }, undefined, { q: string; term_id: string }>(),
               response: { data: lax(GenericRemoteSearchResponse), envelope: true, strict: false },
             }),
           },
@@ -12981,7 +13647,7 @@ export const OsmApi = {
             method: "POST",
             path: "/v3/helpcentre/gilbert/load",
             source: {"request":"inferred","response":"inferred"},
-            params: p<undefined, undefined, { guid: string; mode: string; associated_id: string }>(),
+            params: p<undefined, undefined, { guid: string; mode: string; associated_id?: string; section_id?: string }>(),
             response: { data: lax(HelpCentreGilbertState), envelope: true, strict: false },
           }),
         },
@@ -13187,6 +13853,18 @@ export const OsmApi = {
             response: { data: lax(z.unknown()), envelope: true, strict: false },
           }),
         },
+        removeHistory: {
+          /** Remove a membership's history */
+          post: defineCall({
+            id: "POST /v3/member_time/{memberTimeId}/removeHistory",
+            kind: "v3-route",
+            method: "POST",
+            path: "/v3/member_time/{memberTimeId}/removeHistory",
+            source: {"request":"inferred","response":"inferred"},
+            params: p<{ memberTimeId: string }, undefined, undefined>(),
+            response: { data: lax(z.unknown()), envelope: true, strict: false },
+          }),
+        },
       },
     },
     members: {
@@ -13324,6 +14002,20 @@ export const OsmApi = {
               source: {"request":"inferred","response":"inferred"},
               params: p<undefined, undefined, { member_id: string; section_id: string; criminal_record: "yes" | "no"; criminal_record_details?: string }>(),
               response: { data: lax(MemberStatusResponseData), envelope: true, strict: false },
+            }),
+          },
+        },
+        campFieldsExport: {
+          $sectionid: {
+            /** Prepare a camp fields PDF export */
+            post: defineCall({
+              id: "POST /v3/members/contact/camp-fields-export/{sectionid}",
+              kind: "v3-route",
+              method: "POST",
+              path: "/v3/members/contact/camp-fields-export/{sectionid}",
+              source: {"request":"inferred","response":"inferred"},
+              params: p<{ sectionid: string }, undefined, { members: string; fields: string }>(),
+              response: { data: lax(php(z.looseObject({ selection: lax(z.string()) }))), envelope: true, strict: false },
             }),
           },
         },
@@ -13581,14 +14273,14 @@ export const OsmApi = {
           params: p<{ sectionId: string }, undefined, undefined>(),
           response: { data: lax(MenuPreferenceResponse), envelope: false, strict: false },
         }),
-        /** Set hidden menu items */
+        /** Set hidden menu items or a group order */
         post: defineCall({
           id: "POST /v3/menu-preferences/{sectionId}",
           kind: "v3-route",
           method: "POST",
           path: "/v3/menu-preferences/{sectionId}",
           source: {"request":"inferred","response":"inferred"},
-          params: p<{ sectionId: string }, undefined, { hidden: Array<string> }>(),
+          params: p<{ sectionId: string }, undefined, { hidden: Array<string>; order_group?: string; order?: Array<string> }>(),
           response: { data: lax(MenuPreferenceResponse), envelope: false, strict: false },
         }),
       },
@@ -14004,6 +14696,54 @@ export const OsmApi = {
           }),
         },
       },
+      ai_assistants: {
+        $sectionId: {
+          contact_fields: {
+            /** Choose the contact fields the AI assistant can read */
+            post: defineCall({
+              id: "POST /v3/settings/ai_assistants/{sectionId}/contact_fields",
+              kind: "v3-route",
+              method: "POST",
+              path: "/v3/settings/ai_assistants/{sectionId}/contact_fields",
+              source: {"request":"inferred","response":"inferred"},
+              params: p<{ sectionId: string }, undefined, { fields: string }>(),
+              response: { data: lax(SettingsAiAssistantsData), envelope: true, strict: false },
+            }),
+          },
+          flexi_records: {
+            /** Choose the flexi-records the AI assistant can read */
+            post: defineCall({
+              id: "POST /v3/settings/ai_assistants/{sectionId}/flexi_records",
+              kind: "v3-route",
+              method: "POST",
+              path: "/v3/settings/ai_assistants/{sectionId}/flexi_records",
+              source: {"request":"inferred","response":"inferred"},
+              params: p<{ sectionId: string }, undefined, { records: string }>(),
+              response: { data: lax(SettingsAiAssistantsData), envelope: true, strict: false },
+            }),
+          },
+          /** Get a section's AI assistant settings */
+          get: defineCall({
+            id: "GET /v3/settings/ai_assistants/{sectionId}",
+            kind: "v3-route",
+            method: "GET",
+            path: "/v3/settings/ai_assistants/{sectionId}",
+            source: {"request":"inferred","response":"inferred"},
+            params: p<{ sectionId: string }, undefined, undefined>(),
+            response: { data: lax(SettingsAiAssistantsData), envelope: true, strict: false },
+          }),
+          /** Change a section's AI assistant settings */
+          post: defineCall({
+            id: "POST /v3/settings/ai_assistants/{sectionId}",
+            kind: "v3-route",
+            method: "POST",
+            path: "/v3/settings/ai_assistants/{sectionId}",
+            source: {"request":"inferred","response":"inferred"},
+            params: p<{ sectionId: string }, undefined, { enabled?: "true" | "false"; external_mcp?: "true" | "false"; event_columns?: "true" | "false" }>(),
+            response: { data: lax(SettingsAiAssistantsData), envelope: true, strict: false },
+          }),
+        },
+      },
       beta: {
         /** Toggle a beta feature */
         post: defineCall({
@@ -14079,6 +14819,46 @@ export const OsmApi = {
         },
       },
       emails: {
+        undelivered: {
+          $sectionId: {
+            dismiss: {
+              /** Clear the list of undelivered emails */
+              post: defineCall({
+                id: "POST /v3/settings/emails/undelivered/{sectionId}/dismiss",
+                kind: "v3-route",
+                method: "POST",
+                path: "/v3/settings/emails/undelivered/{sectionId}/dismiss",
+                source: {"request":"inferred","response":"unknown"},
+                params: p<{ sectionId: string }, undefined, undefined>(),
+                response: { data: lax(z.unknown()), envelope: true, strict: false },
+              }),
+            },
+            /** List emails sent to the section that could not be delivered */
+            get: defineCall({
+              id: "GET /v3/settings/emails/undelivered/{sectionId}",
+              kind: "v3-route",
+              method: "GET",
+              path: "/v3/settings/emails/undelivered/{sectionId}",
+              source: {"request":"inferred","response":"inferred"},
+              params: p<{ sectionId: string }, undefined, undefined>(),
+              response: { data: lax(SettingsUndeliveredEmailList), envelope: true, strict: false },
+            }),
+            $emailId: {
+              content: {
+                /** Get the body of an undelivered email */
+                get: defineCall({
+                  id: "GET /v3/settings/emails/undelivered/{sectionId}/{emailId}/content",
+                  kind: "v3-route",
+                  method: "GET",
+                  path: "/v3/settings/emails/undelivered/{sectionId}/{emailId}/content",
+                  source: {"request":"inferred","response":"inferred"},
+                  params: p<{ sectionId: string; emailId: string }, undefined, undefined>(),
+                  response: { data: lax(SettingsUndeliveredEmailContent), envelope: true, strict: false },
+                }),
+              },
+            },
+          },
+        },
         $emailId: {
           /** Get a sent email to forward */
           get: defineCall({

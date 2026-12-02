@@ -1,0 +1,44 @@
+kind: v3-route
+method: GET
+path: "/v3/finances/shop/{sectionId}/orders"
+summary: List orders
+tags: [ Finances ]
+source:
+  request: inferred
+  response: inferred
+path_params:
+  sectionId:
+    type: string
+    description: Section ID.
+query:
+  view:
+    type: string
+    enum: [ needs_action, awaiting_payment, completed, all ]
+  search:
+    type: string
+    description: "Member name, order number or item name."
+  "statuses[]":
+    type: string
+    description: "Order or payment status to include; repeat for several."
+  sort:
+    type: string
+    enum: [ date, member, total, status ]
+  direction:
+    type: string
+    enum: [ asc, desc ]
+  page:
+    type: string
+    description: "From 1."
+  page_size:
+    type: string
+response:
+  schema:
+    type: object
+    properties:
+      orders:
+        type: array
+        items:
+          $ref: FinanceShopOrder
+    additionalProperties: true
+  description: "`meta.total` is the number of matching orders and `meta.counts` the number per status."
+sources: [ area.finances_shop.d2d3b74d7d0bad81fe03.js ]

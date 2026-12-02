@@ -1,0 +1,83 @@
+type: object
+description: A shop order.
+properties:
+  order_id: { }
+  order_number: { }
+  created_at:
+    type: string
+  status:
+    type: string
+    description: "`open`, `fulfilled` or `cancelled`."
+  payment_status:
+    type: string
+    description: "Includes `awaiting_payment`, `pending_approval`, `processing`, `paid`, `free`, `disputed`, `refunded`, `partially_refunded` and `voided`."
+  delivery_method:
+    type: string
+    description: "`collect` or `ship`."
+  tickets_only: { }
+  currency:
+    type: string
+  shipping_fee:
+    type: string
+  total:
+    type: string
+  member:
+    type: object
+    properties:
+      member_id: { }
+      firstname:
+        type: string
+      lastname:
+        type: string
+      photo_guid:
+        type: string
+        nullable: true
+    additionalProperties: true
+  shipping:
+    type: object
+    nullable: true
+    properties:
+      name:
+        type: string
+      address1:
+        type: string
+      address2:
+        type: string
+      address3:
+        type: string
+      address4:
+        type: string
+      postcode:
+        type: string
+    additionalProperties: true
+  lines:
+    type: array
+    items:
+      type: object
+      properties:
+        line_id: { }
+        item_name:
+          type: string
+        variant_label:
+          type: string
+        quantity:
+          type: integer
+        unit_price:
+          type: string
+        owned:
+          type: boolean
+        section_name:
+          type: string
+        answers:
+          type: array
+          items:
+            type: object
+            properties:
+              question_id: { }
+              question:
+                type: string
+              answer:
+                type: string
+            additionalProperties: true
+      additionalProperties: true
+additionalProperties: true

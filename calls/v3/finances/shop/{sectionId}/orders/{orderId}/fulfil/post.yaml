@@ -1,0 +1,18 @@
+kind: v3-route
+method: POST
+path: "/v3/finances/shop/{sectionId}/orders/{orderId}/fulfil"
+summary: Mark an order fulfilled
+tags: [ Finances ]
+source:
+  request: inferred
+  response: inferred
+path_params:
+  sectionId:
+    type: string
+    description: Section ID.
+  orderId:
+    type: string
+    description: Shop order ID.
+response:
+  description: "Done; the reply body is not read."
+sources: [ area.finances_shop.d2d3b74d7d0bad81fe03.js ]

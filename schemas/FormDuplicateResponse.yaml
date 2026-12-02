@@ -1,0 +1,6 @@
+type: object
+properties:
+  id:
+    type: integer
+    description: ID of the new completion.
+additionalProperties: true

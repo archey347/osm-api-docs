@@ -1,4 +1,4 @@
-description: "Shared file-upload widget. Actions are `<prefix><Name>`, or the lower-camel name when there is no prefix. Download and delete action names come from the config response. Context params in `uses.params` go in the query for Config, Manifest, Put and PartPut, and in the body for CommitTemp and RevertTemp."
+description: "Shared file-upload widget. Actions are `<prefix><Name>`, or the lower-camel name when there is no prefix. Download and delete action names come from the config response. Context params in `uses.params` go in the query for Config, Manifest, Put and PartPut, and in the body for CommitTemp and RevertTemp. Manifest is sent as POST, with the same query, while the upload is still temporary (`temp`)."
 params:
   prefix:
     type: string

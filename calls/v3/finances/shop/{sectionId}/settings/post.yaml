@@ -1,0 +1,36 @@
+kind: v3-route
+method: POST
+path: "/v3/finances/shop/{sectionId}/settings"
+summary: Save the shop settings
+description: "Also used to set the shop up for the first time (with `enabled` `true` and `auto_cancel_unpaid_days` `7`)."
+tags: [ Finances ]
+source:
+  request: inferred
+  response: inferred
+path_params:
+  sectionId:
+    type: string
+    description: Section ID.
+body:
+  params:
+    account_id:
+      type: string
+      required: true
+      description: "Payment account that receives the shop's payments."
+    enabled:
+      type: string
+      enum: [ "true", "false" ]
+    notify_new_orders:
+      type: string
+      enum: [ "true", "false" ]
+    auto_cancel_unpaid_days:
+      type: string
+      description: "Empty to never cancel unpaid orders."
+  example:
+    account_id: "7600001"
+    enabled: "true"
+    notify_new_orders: "false"
+    auto_cancel_unpaid_days: "7"
+response:
+  description: "Done; the reply body is not read."
+sources: [ area.finances_shop.d2d3b74d7d0bad81fe03.js ]

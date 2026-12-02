@@ -1,0 +1,22 @@
+kind: v3-route
+method: POST
+path: "/v3/ai/insights/{sectionId}/conversations/{conversationId}/delete"
+summary: Delete an AI insights conversation
+tags: [ AI ]
+source:
+  request: inferred
+  response: inferred
+path_params:
+  sectionId:
+    type: string
+  conversationId:
+    type: string
+response:
+  schema:
+    $ref: AiInsightsConversationChange
+  examples:
+    default:
+      value:
+        conversations: [ ]
+  description: "The section's remaining conversations in `data.conversations`."
+sources: [ area.ai.ef7f579f4d48d6c68e7a.js ]

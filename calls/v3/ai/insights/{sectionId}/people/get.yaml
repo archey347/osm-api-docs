@@ -1,0 +1,22 @@
+kind: v3-route
+method: GET
+path: "/v3/ai/insights/{sectionId}/people"
+summary: List people that can be mentioned in an AI insights question
+tags: [ AI ]
+source:
+  request: inferred
+  response: inferred
+path_params:
+  sectionId:
+    type: string
+response:
+  schema:
+    $ref: AiInsightsPeople
+  examples:
+    default:
+      value:
+        people:
+          - id: 2100001
+            name: Alex Scout
+  description: "`data.people`; the web app also passes this URL to the chat widget as its mention source."
+sources: [ area.ai.ef7f579f4d48d6c68e7a.js ]

@@ -1,0 +1,29 @@
+kind: v3-route
+method: GET
+path: "/v3/settings/emails/undelivered/{sectionId}"
+summary: List emails sent to the section that could not be delivered
+tags: [ Settings ]
+source:
+  request: inferred
+  response: inferred
+path_params:
+  sectionId:
+    type: string
+response:
+  schema:
+    $ref: SettingsUndeliveredEmailList
+  examples:
+    default:
+      value:
+        emails:
+          - id: 9100001
+            subject: Camp details
+            from_name: Alex Example
+            from_email: "alex@example.com"
+            received_at: "2026-11-20 18:30:00"
+            reason: not_live
+            has_content: true
+        total: 1
+        upgrade_expired_on: null
+  description: "The latest emails in `data.emails` with the overall `total`."
+sources: [ area.settings.23dbb893cc8a257a1975.js ]

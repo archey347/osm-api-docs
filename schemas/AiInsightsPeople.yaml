@@ -1,0 +1,9 @@
+type: object
+properties:
+  people:
+    type: array
+    items:
+      type: object
+      additionalProperties: true
+    description: People that can be mentioned in a question.
+additionalProperties: true

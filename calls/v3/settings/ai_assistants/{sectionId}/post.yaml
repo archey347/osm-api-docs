@@ -1,0 +1,30 @@
+kind: v3-route
+method: POST
+path: "/v3/settings/ai_assistants/{sectionId}"
+summary: Change a section's AI assistant settings
+description: "The web app sends one setting per call."
+tags: [ Settings ]
+source:
+  request: inferred
+  response: inferred
+path_params:
+  sectionId:
+    type: string
+body:
+  params:
+    enabled:
+      type: string
+      enum: [ "true", "false" ]
+    external_mcp:
+      type: string
+      enum: [ "true", "false" ]
+    event_columns:
+      type: string
+      enum: [ "true", "false" ]
+  example:
+    enabled: "true"
+response:
+  schema:
+    $ref: SettingsAiAssistantsData
+  description: The settings after the change, as for the GET.
+sources: [ 3567.51dfed0b56302a4475bc.js ]

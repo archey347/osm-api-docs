@@ -1,0 +1,24 @@
+kind: v3-route
+method: POST
+path: "/v3/settings/ai_assistants/{sectionId}/contact_fields"
+summary: Choose the contact fields the AI assistant can read
+tags: [ Settings ]
+source:
+  request: inferred
+  response: inferred
+path_params:
+  sectionId:
+    type: string
+body:
+  params:
+    fields:
+      type: string
+      required: true
+      description: "JSON array of the allowed `contact_fields` keys."
+  example:
+    fields: "[\"contact_primary_address\"]"
+response:
+  schema:
+    $ref: SettingsAiAssistantsData
+  description: The settings after the change.
+sources: [ 3567.51dfed0b56302a4475bc.js ]

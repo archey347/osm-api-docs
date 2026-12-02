@@ -1,0 +1,40 @@
+kind: v3-route
+method: GET
+path: "/v3/badges/forecast/{sectionId}"
+summary: Forecast which badges members will complete
+tags: [ Badges ]
+source:
+  request: inferred
+  response: inferred
+path_params:
+  sectionId:
+    type: string
+query:
+  attendance_threshold:
+    type: string
+    description: "Attendance percentage a member must reach to count as attending; the web app defaults to `75`."
+  term_id:
+    type: string
+    description: Term ID; `0` when the section has no term.
+response:
+  schema:
+    $ref: BadgeForecastResponse
+  examples:
+    forecast:
+      summary: Forecast with one badge on course
+      value:
+        term:
+          term_id: 7001
+          name: Autumn
+        today: "2026-11-02"
+        badges:
+          - badge_id: 1001
+            level: 0
+            will_complete:
+              - member_id: 3100001
+                via: [ ]
+            will_complete_if: [ ]
+        members: [ ]
+        to_record: [ ]
+  description: Forecast.
+sources: [ ext.badges.3002e82bd1a5ff0aa6df.js ]

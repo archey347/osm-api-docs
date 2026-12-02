@@ -4,6 +4,7 @@ path: /ext/customdata/members/
 action: updateLeaderVisibilityBulk
 summary: Set visibility for several custom columns
 tags: [ Custom Data ]
+deprecated: "not found in the web app's code as of 2026-12-01"
 source:
   request: inferred
   response: inferred

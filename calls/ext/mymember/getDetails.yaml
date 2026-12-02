@@ -5,6 +5,7 @@ action: getDetails
 summary: 'Get the parent portal account''s details'
 description: "`getDetails` is the legacy pane base-class call and no current screen is known to use it."
 tags: [ Parent Portal ]
+deprecated: "not found in the web app's code as of 2026-12-01"
 source:
   request: inferred
   response: inferred

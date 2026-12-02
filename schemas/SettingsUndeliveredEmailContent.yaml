@@ -1,0 +1,7 @@
+type: object
+properties:
+  html:
+    type: string
+    nullable: true
+    description: Email body; null when it is no longer kept.
+additionalProperties: true

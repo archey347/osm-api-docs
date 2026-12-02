@@ -1,4 +1,4 @@
 path: /ext/programme/share/
 method: POST
-summary: Respond to a shared programme
-response: "`accept` returns `warn` when something could not be imported; the `reject` body is ignored."
+summary: Share a programme or respond to a shared one
+response: "`share` returns the receiving section's config; `accept` returns `warn` when something could not be imported; the `reject` body is ignored."

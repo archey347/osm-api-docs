@@ -1,0 +1,41 @@
+kind: ext-action
+method: POST
+path: /ext/settings/emails/
+action: getDeliveryReportRows
+summary: Search delivery rows for one email
+description: "Used for emails sent to more than 100 people, where the GET lists only errors."
+tags: [ Email ]
+source:
+  request: inferred
+  response: inferred
+body:
+  params:
+    section_id:
+      type: string
+      required: true
+      description: Section ID.
+    email_id:
+      type: string
+      required: true
+    query:
+      type: string
+      required: true
+      description: A member ID or an email address.
+  example:
+    section_id: "45001"
+    email_id: "9100001"
+    query: "parent@example.com"
+response:
+  schema:
+    $ref: SettingsEmailDeliveryRowsResponse
+  examples:
+    getDeliveryReportRows:
+      summary: Rows for one address
+      value:
+        data:
+          - member_id: "2100001"
+            firstname: Alex
+            lastname: Scout
+            photo_guid: "00000000-0000-0000-0000-000000000000"
+            email: "parent@example.com"
+sources: [ ext.members.abffbca51f695c9bcc90.js ]

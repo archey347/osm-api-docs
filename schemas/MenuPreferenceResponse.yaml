@@ -7,5 +7,12 @@ properties:
         type: array
         items:
           type: string
+      order:
+        type: object
+        description: "Menu group to the ordered list of item references the user arranged."
+        additionalProperties:
+          type: array
+          items:
+            type: string
     additionalProperties: true
 additionalProperties: true

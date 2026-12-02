@@ -1,0 +1,31 @@
+kind: v3-route
+method: POST
+path: "/v3/finances/shop/{sectionId}/orders/bulk-fulfil"
+summary: Fulfil several orders
+tags: [ Finances ]
+source:
+  request: inferred
+  response: inferred
+path_params:
+  sectionId:
+    type: string
+    description: Section ID.
+body:
+  params:
+    "order_ids[<n>]":
+      type: string
+      description: "Order ID; repeat for each order."
+  example:
+    "order_ids[0]": "7700001"
+    "order_ids[1]": "7700002"
+response:
+  schema:
+    type: object
+    properties:
+      fulfilled:
+        type: integer
+      skipped:
+        type: integer
+    additionalProperties: true
+  description: "Counts of orders fulfilled and skipped."
+sources: [ area.finances_shop.d2d3b74d7d0bad81fe03.js ]

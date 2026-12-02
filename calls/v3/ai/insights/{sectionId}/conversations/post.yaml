@@ -1,0 +1,27 @@
+kind: v3-route
+method: POST
+path: "/v3/ai/insights/{sectionId}/conversations"
+summary: Start an AI insights conversation
+tags: [ AI ]
+source:
+  request: inferred
+  response: inferred
+path_params:
+  sectionId:
+    type: string
+response:
+  schema:
+    $ref: AiInsightsConversationChange
+  examples:
+    default:
+      value:
+        conversations:
+          - id: 8100002
+            title: null
+            has_questions: false
+        conversation:
+          id: 8100002
+          title: null
+          has_questions: false
+  description: The new conversation and the section's updated list.
+sources: [ area.ai.ef7f579f4d48d6c68e7a.js ]

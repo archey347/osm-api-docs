@@ -1,0 +1,24 @@
+kind: v3-route
+method: GET
+path: "/v3/events/event/{event_id}/site_safety_plan"
+summary: Get the site safety plan answers
+description: "`data` maps each field's `varname` (from the section config's `events_private_notes` list) to its saved text; `meta.read_only` is true when the plan can't be edited."
+tags: [ Events ]
+source:
+  request: inferred
+  response: inferred
+path_params:
+  event_id:
+    type: string
+response:
+  schema:
+    type: object
+    additionalProperties:
+      type: string
+  examples:
+    default:
+      value:
+        site_contact: Alex Example
+        nearest_hospital: Example General Hospital
+  description: "`data` holds the answers; `meta.read_only` is a boolean."
+sources: [ ext.events.c200ddc77804e47c5a86.js ]

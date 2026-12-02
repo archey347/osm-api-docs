@@ -1,0 +1,34 @@
+kind: v3-route
+method: GET
+path: "/v3/compliance/{sectionId}"
+summary: List the section's compliance forms
+description: "Backs the Compliance page: one entry per premises-safety form (audits, checks, PEEPs, tree inspections, fire checksheets and action plans, risk register) with record counts and outstanding actions. Each form opens in Forms, so its records use the `/v3/forms/{formId}` calls."
+tags: [ Forms ]
+source:
+  request: inferred
+  response: inferred
+path_params:
+  sectionId:
+    type: string
+response:
+  schema:
+    $ref: ComplianceFormList
+  examples:
+    forms:
+      summary: One fire checksheet with an overdue action
+      value:
+        forms:
+          - form_id: 1001
+            name: Fire checksheet
+            family: compliance_fire_checksheet
+            archived: false
+            count: 12
+            open_actions: 2
+            overdue: 1
+            last_updated: "2026-11-20"
+            attribution:
+              title: Example Fire Safety Guide
+              url: https://example.org/fire-safety
+              edition: "2026"
+  description: "`forms` is empty when the section has none."
+sources: [ area.forms.b24d1edc6a862ddd1cad.js ]

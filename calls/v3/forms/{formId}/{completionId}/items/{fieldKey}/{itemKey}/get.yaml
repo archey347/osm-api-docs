@@ -1,0 +1,57 @@
+kind: v3-route
+method: GET
+path: "/v3/forms/{formId}/{completionId}/items/{fieldKey}/{itemKey}"
+summary: Get one row of a form completion's table field
+tags: [ Forms ]
+source:
+  request: inferred
+  response: inferred
+path_params:
+  formId:
+    type: string
+  completionId:
+    type: string
+  fieldKey:
+    type: string
+    description: Key of the table field in the form.
+  itemKey:
+    type: string
+    description: Row key.
+query:
+  section_id:
+    type: string
+    required: true
+response:
+  schema:
+    $ref: FormItemResponse
+  examples:
+    default:
+      value:
+        item:
+          item_key: row1
+          sort_order: 1
+          updated_at: "2025-03-10 18:35:00"
+          updated_by_name: Alex Scout
+          data:
+            action: Book the hall
+          status: null
+          due_on: null
+        field:
+          config:
+            columns:
+              - key: action
+                label: Action
+                type: text
+        completion:
+          form_name: Risk review
+          title: Summer camp
+          section_id: 3100
+          group_and_section_name: Example Group · Example Troop
+        access:
+          can_edit_all: true
+          can_edit_action_block: true
+        prompt: What needs doing?
+        options: { }
+        user_names: { }
+  description: The row, its column definitions and the caller's edit rights.
+sources: [ ext.forms.09743ced451e08d22b86.js ]

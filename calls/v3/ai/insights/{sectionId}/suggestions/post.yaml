@@ -1,0 +1,27 @@
+kind: v3-route
+method: POST
+path: "/v3/ai/insights/{sectionId}/suggestions"
+summary: Record a starter suggestion being shown or used
+tags: [ AI ]
+source:
+  request: inferred
+  response: unknown
+path_params:
+  sectionId:
+    type: string
+body:
+  params:
+    key:
+      type: string
+      required: true
+      description: "The suggestion's `key` from the conversations list."
+    event:
+      type: string
+      required: true
+      enum: [ shown, used ]
+  example:
+    key: attendance_trend
+    event: shown
+response:
+  description: Success. The web app ignores the reply and the result of the call.
+sources: [ area.ai.ef7f579f4d48d6c68e7a.js ]

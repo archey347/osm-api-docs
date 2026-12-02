@@ -17,6 +17,9 @@ query:
   risks:
     type: string
     description: "Observed `1`."
+  activities:
+    type: string
+    description: "`1` to include the activity details in the document."
 response:
   document: true
-sources: [ ext.programme.8d866e8ea75c304133fc.js ]
+sources: [ ext.programme.08088922176c017986ae.js ]
